@@ -1,5 +1,10 @@
 <!--
 Sync Impact Report
+Version change: 1.0.0 → 1.1.0 (2026-12-08, specs/019-plans-and-registration)
+Modified sections: Customer Data Standards (database exception for the web app,
+registration data and consented health data)
+
+Previous report:
 Version change: (none, unratified template) → 1.0.0
 Modified principles: n/a (initial ratification)
 Added sections:
@@ -78,6 +83,13 @@ hyphenated customer naming. Customer files MUST contain only fitness-program-rel
 information (goals, constraints, feedback, coaching notes) — no unrelated personal data
 MAY be recorded. All timestamps MUST use `YYYY-MM-DD`.
 
+**Exception — web application database.** The app MAY keep customer data in its Supabase
+database, with row-level security enabled and no public policies. Public registration MAY
+collect name, date of birth, gender, email and phone. Health data (PAR-Q, lifestyle
+answers) MAY be collected only with explicit consent, MUST be readable only by the coach,
+MUST NOT be sent in emails or messages, and MUST be deletable on request. None of this
+data MAY be committed to the repository.
+
 ## Development Workflow & Quality Gates
 
 Every customer interaction MUST follow the workflow defined in `CLAUDE.md`: (1) confirm new
@@ -102,4 +114,4 @@ under this project SHOULD be checked against Principles I–IV before being fina
 repeated or systemic violations MUST trigger a review of this constitution rather than
 silent workarounds.
 
-**Version**: 1.0.0 | **Ratified**: 2026-09-14 | **Last Amended**: 2026-09-14
+**Version**: 1.1.0 | **Ratified**: 2026-09-14 | **Last Amended**: 2026-12-08

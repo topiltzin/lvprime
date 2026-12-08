@@ -3,6 +3,9 @@ import { renderCustomer } from './views/customer-view.js';
 import { renderLogin } from './views/login-view.js';
 import { renderChangePassword } from './views/change-password-view.js';
 import { renderResetPassword } from './views/reset-password-view.js';
+import { renderHome } from './views/home-view.js';
+import { renderQuestionnaire } from './views/questionnaire-view.js';
+import { renderRegistrations } from './views/registrations-view.js';
 import { getSession, getWelcomeDue, logout, markWelcomeSeen, setPasswordRequiredHandler, setUnauthorizedHandler } from './api-client.js';
 import { t } from './lib/i18n.js';
 import { renderSidebar } from './components/sidebar.js';
@@ -21,20 +24,47 @@ renderLangSwitch(document.getElementById('header-lang'));
 // Who is signed in: { role: 'coach' | 'customer', slug, mustChangePassword } or null.
 // A customer only ever sees their own page, so their route is fixed to it.
 let session = null;
+// True for visitors who are not signed in, on the public page or its sign-in screen.
+let publicMode = false;
+const isPublicHash = () => ['', '#/', '#/login'].includes(window.location.hash);
 const isCustomer = () => session?.role === 'customer';
 
 function currentRoute() {
   if (isCustomer()) return { name: 'customer', slug: session.slug };
   const hash = window.location.hash.replace(/^#/, '') || '/';
+  const registrationMatch = hash.match(/^\/registrations(?:\/(\d+))?\/?$/);
+  if (registrationMatch) return { name: 'registrations', id: registrationMatch[1] || null };
   const customerMatch = hash.match(/^\/customers\/([^/]+)\/?$/);
   if (customerMatch) return { name: 'customer', slug: decodeURIComponent(customerMatch[1]) };
   return { name: 'overview' };
 }
 
+// Visitors: the plans page at the root, sign-in at #/login.
+async function renderPublic() {
+  sidebar.hidden = true;
+  if (window.location.hash === '#/login') {
+    await renderLogin(app);
+    window.location.hash = '#/';
+    window.location.reload();
+    return;
+  }
+  renderHome(app);
+  window.scrollTo(0, 0);
+}
+
 async function render() {
+  if (publicMode) {
+    // Any other address needs an account: reload so the usual sign-in gate handles it.
+    if (isPublicHash()) await renderPublic();
+    else window.location.reload();
+    return;
+  }
+  // "#/login" while signed in is just the start page.
   const route = currentRoute();
   if (route.name === 'customer') {
     await renderCustomer(app, route.slug, { role: session?.role || 'coach' });
+  } else if (route.name === 'registrations') {
+    await renderRegistrations(app, route.id);
   } else {
     await renderOverview(app);
   }
@@ -74,6 +104,17 @@ async function start() {
     return;
   }
 
+  // The personal questionnaire link works with or without a session and replaces the app.
+  const quizMatch = window.location.hash.match(/^#\/cuestionario\/([^/?]+)$/);
+  if (quizMatch) {
+    document.getElementById('header-account').replaceChildren();
+    document.getElementById('header-lang').replaceChildren();
+    window.addEventListener('hashchange', () => window.location.reload());
+    window.removeEventListener('hashchange', render);
+    await renderQuestionnaire(app, quizMatch[1]);
+    return;
+  }
+
   try {
     session = await getSession();
   } catch {
@@ -93,6 +134,17 @@ async function start() {
     return;
   }
   if (!session?.authenticated) session = null;
+
+  if (!session && isPublicHash()) {
+    publicMode = true;
+    const signIn = document.createElement('a');
+    signIn.className = 'header-link';
+    signIn.href = '#/login';
+    signIn.textContent = t('public.login');
+    document.getElementById('header-account').replaceChildren(signIn);
+    await renderPublic();
+    return;
+  }
 
   // Once per page load, after the first view has passed the sign-in gate.
   await render();

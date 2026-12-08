@@ -13,9 +13,19 @@ export async function renderHeaderAccount(el, knownSession = null) {
       return;
     }
   }
-  if (!session.email) return;
+  const registrations = document.createElement('a');
+  registrations.className = 'header-link';
+  registrations.href = '#/registrations';
+  registrations.textContent = t('public.registrations');
+  const isCoach = session.authenticated && session.role !== 'customer';
+
+  if (!session.email) {
+    if (isCoach) el.appendChild(registrations);
+    return;
+  }
 
   el.innerHTML = '';
+  if (isCoach) el.appendChild(registrations);
   const email = document.createElement('span');
   email.className = 'header-email';
   email.textContent = session.email;

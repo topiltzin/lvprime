@@ -262,3 +262,18 @@ export function getSession() {
 }
 
 export { ApiError };
+
+// ---- Plan registrations (specs/019). The public calls never open the sign-in screen. ----
+
+const post = (path, body, skipAuthHandler) => request(path, { method: 'POST', body: JSON.stringify(body ?? {}) }, skipAuthHandler);
+
+export const submitRegistration = (data) => post('/api/registrations', data, true);
+export const openQuestionnaire = (token) => post('/api/questionnaire/open', { token }, true);
+export const submitQuestionnaire = (data) => post('/api/questionnaire', data, true);
+
+export const getRegistrations = () => request('/api/registrations');
+export const getRegistration = (id) => request(`/api/registrations/${id}`);
+export const markRegistrationPaid = (id) => post(`/api/registrations/${id}/paid`);
+export const resendRegistration = (id) => post(`/api/registrations/${id}/resend`);
+export const revokeRegistrationLink = (id) => post(`/api/registrations/${id}/revoke`);
+export const deleteRegistration = (id) => request(`/api/registrations/${id}`, { method: 'DELETE' });

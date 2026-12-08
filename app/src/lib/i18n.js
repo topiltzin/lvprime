@@ -46,6 +46,11 @@ export function setLang(lang) {
   window.location.reload();
 }
 
+/** Shows this page load in `lang` without changing the saved choice (questionnaire link). */
+export function useLang(lang) {
+  if (LANGS.includes(lang)) current = lang;
+}
+
 /** Test-only: switch language without storage or a reload. */
 export function setLangForTests(lang) {
   current = LANGS.includes(lang) ? lang : DEFAULT_LANG;

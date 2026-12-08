@@ -46,6 +46,12 @@ function signReset(data) {
   return crypto.createHmac('sha256', key).update(data).digest('base64url');
 }
 
+/** Signature for questionnaire links (specs/019), with its own derived key. */
+export function signQuestionnaireLink(data) {
+  const key = crypto.createHmac('sha256', sessionSecret()).update('lvprime-questionnaire').digest();
+  return crypto.createHmac('sha256', key).update(data).digest('base64url');
+}
+
 /** A signed, expiring token for the password-reset email link. */
 export function createResetToken(payload, ttlSeconds = 60 * 60) {
   const exp = Math.floor(Date.now() / 1000) + ttlSeconds;

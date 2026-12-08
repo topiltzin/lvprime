@@ -32,6 +32,17 @@ import {
   handleMarkWelcomeSeen,
   handlePutWelcome,
 } from './handlers/welcome.js';
+import {
+  handleDeleteRegistration,
+  handleGetRegistration,
+  handleListRegistrations,
+  handleMarkPaid,
+  handleOpenQuestionnaire,
+  handleRegister,
+  handleResend,
+  handleRevokeLink,
+  handleSubmitQuestionnaire,
+} from './handlers/registrations.js';
 import { CustomerNotFoundError, ValidationError } from './lib/customer-data.js';
 
 // Route tables and dispatch only; each handler lives under handlers/ (shared HTTP helpers in http.js).
@@ -50,9 +61,19 @@ const PUBLIC_ROUTES = [
   { method: 'POST', pattern: /^\/api\/password\/forgot\/?$/, handler: (req, res) => handleForgotPassword(req, res) },
   { method: 'POST', pattern: /^\/api\/password\/reset\/?$/, handler: (req, res) => handleResetPassword(req, res) },
   { method: 'GET', pattern: /^\/api\/session\/?$/, handler: (req, res) => handleSession(req, res) },
+  { method: 'POST', pattern: /^\/api\/registrations\/?$/, handler: (req, res) => handleRegister(req, res) },
+  { method: 'POST', pattern: /^\/api\/questionnaire\/open\/?$/, handler: (req, res) => handleOpenQuestionnaire(req, res) },
+  { method: 'POST', pattern: /^\/api\/questionnaire\/?$/, handler: (req, res) => handleSubmitQuestionnaire(req, res) },
 ];
 
 const ROUTES = [
+  // Plan registrations: coach only (no access tag).
+  { method: 'GET', pattern: /^\/api\/registrations\/?$/, handler: (req, res) => handleListRegistrations(req, res) },
+  { method: 'GET', pattern: /^\/api\/registrations\/(\d{1,15})\/?$/, handler: (req, res, m) => handleGetRegistration(req, res, Number(m[1])) },
+  { method: 'DELETE', pattern: /^\/api\/registrations\/(\d{1,15})\/?$/, handler: (req, res, m) => handleDeleteRegistration(req, res, Number(m[1])) },
+  { method: 'POST', pattern: /^\/api\/registrations\/(\d{1,15})\/paid\/?$/, handler: (req, res, m) => handleMarkPaid(req, res, Number(m[1])) },
+  { method: 'POST', pattern: /^\/api\/registrations\/(\d{1,15})\/resend\/?$/, handler: (req, res, m) => handleResend(req, res, Number(m[1])) },
+  { method: 'POST', pattern: /^\/api\/registrations\/(\d{1,15})\/revoke\/?$/, handler: (req, res, m) => handleRevokeLink(req, res, Number(m[1])) },
   {
     access: 'customer-own',
     method: 'GET',
