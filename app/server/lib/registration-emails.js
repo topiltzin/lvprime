@@ -53,6 +53,7 @@ export function invitationEmail(row, link) {
 export function newRegistrationNotice(row, registrationsUrl) {
   return message(`Nuevo registro: ${row.name}`, [
     `${row.name} se ha registrado en el plan ${getPlan(row.plan_id).name.es} (${row.price_eur} €).`,
+    `Correo: ${row.email}`,
     `Concepto esperado: ${concept(row.id)}`,
     '',
     registrationsUrl,

@@ -14,6 +14,7 @@ test('a valid registration is saved and emails the client and the coach', async 
   assert.match(w.emails[0].text, /EE00 0000/);
   assert.match(w.emails[0].text, /LVP-0001/);
   assert.equal(w.emails[1].to, 'coach@example.com');
+  assert.match(w.emails[1].text, /Correo: ana@example\.com/);
 });
 
 test('under-18s, bad fields and a missing privacy tick are rejected', async (t) => {
