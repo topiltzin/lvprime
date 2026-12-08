@@ -219,9 +219,11 @@ function renderAccessPanel(slug, access, onChanged) {
     submit.disabled = true;
     submit.textContent = hasAccess ? t('access.resetting') : t('access.creating');
     try {
-      if (hasAccess) await resetCustomerPassword(slug, { defaultPassword: values.defaultPassword });
-      else await createCustomerAccess(slug, values);
-      showToast(hasAccess ? t('access.resetDone') : t('access.created'), 5000);
+      const result = hasAccess
+        ? await resetCustomerPassword(slug, { defaultPassword: values.defaultPassword })
+        : await createCustomerAccess(slug, values);
+      const done = t(hasAccess ? 'access.resetDone' : 'access.created');
+      showToast(`${done} ${t(result.emailSent ? 'access.emailSent' : 'access.emailNotSent')}`, 8000);
       await onChanged();
     } catch (err) {
       const fields = err.fields || {};

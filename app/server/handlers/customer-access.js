@@ -1,18 +1,38 @@
-import { createAuthUser, deleteAuthUser, isStrongPassword, PASSWORD_RULE_MESSAGE, setAuthPassword } from '../auth.js';
+import { createAuthUser, deleteAuthUser, getAuthUserEmail, isStrongPassword, PASSWORD_RULE_MESSAGE, setAuthPassword } from '../auth.js';
 import { readJsonBodyOr422, sendJson } from '../http.js';
 import {
   AccessExistsError,
   AccountsUnavailableError,
   getCustomerAccess,
+  getCustomerName,
   linkCustomerAccount,
   setMustChangePassword,
 } from '../lib/customer-data.js';
 import { startOnboarding } from '../lib/onboarding.js';
+import { sendEmail } from '../lib/email.js';
+import { invitationEmail } from '../lib/registration-emails.js';
+import { findLatestForClient } from '../lib/registrations.js';
 
 // Coach gives a customer sign-in access, or resets their password
 // (specs/015-login-coach-customer-roles contracts/auth-api.md).
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Emails the client their user and the temporary password the coach just set, with the link
+// to sign in and replace it. False instead of throwing: the access already exists.
+async function sendAccessEmail(slug, email, password) {
+  try {
+    const name = await getCustomerName(slug).catch(() => '');
+    const registration = await findLatestForClient(slug, email).catch(() => null);
+    const url = `${(process.env.APP_URL || 'http://localhost:5173').replace(/\/+$/, '')}/#/login`;
+    const content = invitationEmail({ name, email, lang: registration?.lang === 'en' ? 'en' : 'es' }, password, url);
+    await sendEmail({ to: email, ...content });
+    return true;
+  } catch (err) {
+    console.error('Access email failed:', err.message);
+    return false;
+  }
+}
 
 function accountsUnavailable(res, err) {
   console.error('Customer accounts unavailable:', err.message);
@@ -68,7 +88,8 @@ export async function handleCreateAccess(req, res, slug) {
   }
 
   await startOnboarding(slug); // new access: ask for the initial questionnaire (specs/020)
-  sendJson(res, 201, { slug, email: created.user.email, mustChangePassword: true });
+  const emailSent = await sendAccessEmail(slug, created.user.email, defaultPassword);
+  sendJson(res, 201, { slug, email: created.user.email, mustChangePassword: true, emailSent });
 }
 
 export async function handleResetAccess(req, res, slug) {
@@ -100,5 +121,7 @@ export async function handleResetAccess(req, res, slug) {
     return sendJson(res, 502, { error: 'auth_unavailable', message: 'Could not reset the password. Try again shortly.' });
   }
   await setMustChangePassword(slug, true);
-  sendJson(res, 200, { slug, mustChangePassword: true });
+  const { email } = await getAuthUserEmail(access.authUserId).catch(() => ({}));
+  const emailSent = email ? await sendAccessEmail(slug, email, defaultPassword) : false;
+  sendJson(res, 200, { slug, mustChangePassword: true, emailSent });
 }

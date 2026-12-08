@@ -41,7 +41,10 @@ export function invitationEmail(row, password, loginUrl) {
   return message(es ? 'Tu usuario de LvPrime ya está listo' : 'Your LvPrime account is ready', [
     es ? `Hola ${firstName(row.name)},` : `Hi ${firstName(row.name)},`,
     '',
-    es ? 'He recibido tu pago y tu usuario ya está listo.' : 'I have received your payment and your account is ready.',
+    // Only a registration marked as paid carries paid_at.
+    row.paid_at
+      ? es ? 'He recibido tu pago y tu usuario ya está listo.' : 'I have received your payment and your account is ready.'
+      : es ? 'Tu usuario ya está listo.' : 'Your account is ready.',
     '',
     `${es ? 'Usuario' : 'User'}: ${row.email}`,
     `${es ? 'Contraseña provisional' : 'Temporary password'}: ${password}`,

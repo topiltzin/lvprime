@@ -32,7 +32,7 @@ export async function findPendingByEmail(email) {
 export async function findLatestForClient(slug, email) {
   if (override) return override.findLatestForClient(slug, email);
   const latest = async (column, value) => {
-    const query = db().select('birth_date, gender').eq(column, value).order('id', { ascending: false }).limit(1);
+    const query = db().select('birth_date, gender, lang').eq(column, value).order('id', { ascending: false }).limit(1);
     return check(await query.maybeSingle(), 'registrations(latest)');
   };
   // Before migration 021 there is no client_slug: fall back to the email.

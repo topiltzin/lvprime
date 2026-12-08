@@ -307,6 +307,7 @@ test('a customer can reset a forgotten password from an emailed link, once', asy
 
   const coach = await ctx.login(COACH.email, COACH.password);
   await giveAccess(ctx, coach.cookie, ANA.slug, ANA.email, 'Default123');
+  sent.length = 0; // giving access emails the client; only the reset emails matter here
   const post = (path, body) => ctx.call(path, { method: 'POST', body });
 
   // Same answer for a customer, the coach and a stranger; only the customer is emailed.

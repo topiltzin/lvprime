@@ -8,6 +8,12 @@
 
 **Input**: User description: "necesito que los usuarios tenga la opcion de eliminarlos cuando yo considere necesario, como los de prueba que estoy usando, tener opcion de eliminarlos, y tambien opcion de modificarlos por si tengo algun error y poderlo corregir"
 
+## Clarifications
+
+### Session 2026-12-08
+
+- Q: Should several clients be deletable at once? → A: No, one at a time.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Coach deletes a client for good (Priority: P1)
@@ -82,4 +88,4 @@ The coach notices a typo in a client's name or email and corrects it from the cl
 - Correcting a name does not change the client page's web address.
 - Only what the coach creates (the client's name and sign-in email) is editable (coach's decision, 2026-12-08). A mistake in an unpaid registration is solved by deleting it and registering again.
 - Programs, nutrition plans and notes are already editable and are out of scope.
-- Deleting several clients at once is out of scope.
+- Clients are deleted one at a time; there is no bulk deletion.
