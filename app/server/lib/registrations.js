@@ -28,10 +28,23 @@ export async function findPendingByEmail(email) {
   return check(await db().select('*').eq('email', email).eq('status', 'pending').maybeSingle(), 'registrations(find)');
 }
 
-export async function findLatestByEmail(email) {
-  if (override) return override.findLatestByEmail(email);
-  const query = db().select('birth_date, gender').eq('email', email).order('id', { ascending: false }).limit(1);
-  return check(await query.maybeSingle(), 'registrations(latest)');
+/** The newest registration of a client: the one they were added from, else by email. */
+export async function findLatestForClient(slug, email) {
+  if (override) return override.findLatestForClient(slug, email);
+  const latest = async (column, value) => {
+    const query = db().select('birth_date, gender').eq(column, value).order('id', { ascending: false }).limit(1);
+    return check(await query.maybeSingle(), 'registrations(latest)');
+  };
+  // Before migration 021 there is no client_slug: fall back to the email.
+  const added = await latest('client_slug', slug).catch(() => null);
+  return added ?? (email ? latest('email', email) : null);
+}
+
+/** Deletes the registrations of a client being deleted (specs/021). */
+export async function removeRegistrationsFor(slug, email) {
+  if (override) return override.removeFor(slug, email);
+  check(await db().delete().eq('client_slug', slug), 'registrations(delete client)');
+  if (email) check(await db().delete().eq('email', email), 'registrations(delete email)');
 }
 
 export async function countCreatedSince(iso) {

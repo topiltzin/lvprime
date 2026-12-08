@@ -285,3 +285,9 @@ export const submitOnboarding = (data) => post('/api/onboarding', data);
 export const getOnboarding = (slug) => request(onboardingPath(slug));
 export const saveOnboardingNotes = (slug, notes) => request(`${onboardingPath(slug)}/notes`, { method: 'PUT', body: JSON.stringify({ notes }) });
 export const deleteOnboarding = (slug) => request(onboardingPath(slug), { method: 'DELETE' });
+
+// ---- Correct or delete a client (specs/021) ----
+
+const clientPath = (slug) => `/api/customers/${encodeURIComponent(slug)}`;
+export const updateClient = (slug, data) => request(clientPath(slug), { method: 'PATCH', body: JSON.stringify(data) });
+export const deleteClient = (slug, confirm) => request(clientPath(slug), { method: 'DELETE', body: JSON.stringify({ confirm }) });

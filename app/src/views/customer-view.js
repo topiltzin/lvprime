@@ -1,5 +1,6 @@
 import { createCustomerAccess, getCustomer, resetCustomerPassword, setCustomerArchived } from '../api-client.js';
 import { renderOnboardingCard } from '../components/onboarding-card.js';
+import { renderClientAdminCard } from '../components/client-admin-card.js';
 import { TabContainer } from '../components/tab-container.js';
 import { renderClientHero } from '../components/client-hero.js';
 import { renderAttachmentsCard } from '../components/attachments-card.js';
@@ -289,6 +290,19 @@ export async function renderCustomer(container, slug, { role = 'coach' } = {}) {
   if (!isCustomer) {
     container.appendChild(renderAccessPanel(slug, data.access, () => renderCustomer(container, slug, { role })));
     container.appendChild(renderOnboardingCard(slug));
+    container.appendChild(
+      renderClientAdminCard(data, {
+        onSaved: async () => {
+          invalidateSidebar();
+          await renderCustomer(container, slug, { role });
+          await renderSidebar(document.getElementById('sidebar'), slug);
+        },
+        onDeleted: () => {
+          invalidateSidebar();
+          window.location.hash = '#/';
+        },
+      }),
+    );
   }
 
   // Nutrition, Feedback, Log Session and Notes are always enabled, so there is

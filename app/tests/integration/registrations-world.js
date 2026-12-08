@@ -35,8 +35,12 @@ export async function setup(t) {
     async findPendingByEmail(email) {
       return copy([...rows.values()].find((r) => r.email === email && r.status === 'pending'));
     },
-    async findLatestByEmail(email) {
-      return copy([...rows.values()].reverse().find((r) => r.email === email));
+    async findLatestForClient(slug, email) {
+      const newest = [...rows.values()].reverse();
+      return copy(newest.find((r) => r.client_slug === slug) ?? newest.find((r) => r.email === email));
+    },
+    async removeFor(slug, email) {
+      for (const r of [...rows.values()]) if (r.client_slug === slug || r.email === email) rows.delete(r.id);
     },
     async countCreatedSince(iso) {
       return [...rows.values()].filter((r) => r.created_at >= iso).length;

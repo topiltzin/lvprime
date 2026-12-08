@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
-import { createAuthUser, deleteAuthUser, findAuthUserByEmail, setAuthPassword } from '../auth.js';
+import { createAuthUser, deleteAuthUser, getAuthUserEmail, setAuthPassword } from '../auth.js';
 import { readJsonBodyOr422, sendJson } from '../http.js';
-import { createCustomer, CustomerExistsError, getCustomerByAuthUserId, linkCustomerAccount, setMustChangePassword } from '../lib/customer-data.js';
+import { createCustomer, CustomerExistsError, CustomerNotFoundError, getCustomerAccess, linkCustomerAccount, setMustChangePassword } from '../lib/customer-data.js';
 import { sendEmail } from '../lib/email.js';
 import { startOnboarding } from '../lib/onboarding.js';
 import * as store from '../lib/registrations.js';
@@ -248,19 +248,23 @@ export async function handleResend(req, res, id) {
   if (!row) return notFound(res);
   if (row.status === 'pending') return replyWithDetail(res, id, { emailSent: await sendPaymentDetails(row) });
   if (!row.client_slug) return sendJson(res, 409, { error: 'not_added' });
-  const found = await findAuthUserByEmail(row.email);
-  if (found.error || !found.user) return sendJson(res, 409, { error: 'not_added' });
-  const customer = await getCustomerByAuthUserId(found.user.id);
-  if (!customer) return sendJson(res, 409, { error: 'not_added' });
-  if (!customer.must_change_password) return sendJson(res, 409, { error: 'already_active' });
+  // The client's current sign-in, which the coach may have corrected since (specs/021).
+  const access = await getCustomerAccess(row.client_slug).catch((err) => {
+    if (err instanceof CustomerNotFoundError) return null;
+    throw err;
+  });
+  if (!access?.hasAccess) return sendJson(res, 409, { error: 'not_added' });
+  if (!access.mustChangePassword) return sendJson(res, 409, { error: 'already_active' });
+  const { email } = await getAuthUserEmail(access.authUserId);
+  if (!email) return sendJson(res, 409, { error: 'not_added' });
   const password = provisionalPassword();
-  const updated = await setAuthPassword(found.user.id, password);
+  const updated = await setAuthPassword(access.authUserId, password);
   if (updated.error) {
     console.error('Reset password error:', updated.error);
     return sendJson(res, 502, { error: 'auth_unavailable' });
   }
-  await setMustChangePassword(customer.slug, true);
-  await replyWithDetail(res, id, { emailSent: await sendInvitation(row, password) });
+  await setMustChangePassword(row.client_slug, true);
+  await replyWithDetail(res, id, { emailSent: await sendInvitation({ ...row, email }, password) });
 }
 
 export async function handleDeleteRegistration(req, res, id) {

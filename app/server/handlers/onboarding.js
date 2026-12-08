@@ -1,7 +1,7 @@
 import { readJsonBodyOr422, sendJson } from '../http.js';
 import { sendEmail } from '../lib/email.js';
 import * as store from '../lib/onboarding.js';
-import { findLatestByEmail } from '../lib/registrations.js';
+import { findLatestForClient } from '../lib/registrations.js';
 import { onboardingDoneNotice } from '../lib/registration-emails.js';
 import { hasParqYes, ONBOARDING_VERSION, validateOnboarding } from '../../src/lib/onboarding.js';
 
@@ -18,9 +18,9 @@ function ageFrom(birthDate) {
 }
 
 // Age and gender from the client's registration, so they are not asked twice.
-async function knownFromRegistration(email) {
+async function knownFromRegistration(slug, email) {
   try {
-    const row = email ? await findLatestByEmail(email.toLowerCase()) : null;
+    const row = await findLatestForClient(slug, email?.toLowerCase() ?? null);
     if (!row) return {};
     return { age: ageFrom(row.birth_date), gender: row.gender };
   } catch (err) {
@@ -38,7 +38,7 @@ const clientOnly = (req, res) => {
 export async function handleGetOwnOnboarding(req, res) {
   if (!clientOnly(req, res)) return;
   const { slug, email, customer } = req.actor;
-  const known = await knownFromRegistration(email);
+  const known = await knownFromRegistration(slug, email);
   sendJson(res, 200, {
     required: await store.isOnboardingPending(slug),
     name: customer.name || '',
@@ -55,7 +55,7 @@ export async function handleSubmitOnboarding(req, res) {
   const row = await store.getOnboarding(slug);
   if (!row || row.completed_at) return sendJson(res, 409, { error: 'already_completed' });
 
-  const known = await knownFromRegistration(email);
+  const known = await knownFromRegistration(slug, email);
   const { answers, fields } = validateOnboarding(body?.answers, known);
   if (body?.consent !== true) fields.consent = 'invalid';
   if (Object.keys(fields).length) return sendJson(res, 422, { error: 'validation_failed', fields });

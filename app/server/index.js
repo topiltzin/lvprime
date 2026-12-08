@@ -48,6 +48,7 @@ import {
   handlePutOnboardingNotes,
   handleSubmitOnboarding,
 } from './handlers/onboarding.js';
+import { handleDeleteClient, handleUpdateClient } from './handlers/client-admin.js';
 import { CustomerNotFoundError, ValidationError } from './lib/customer-data.js';
 
 // Route tables and dispatch only; each handler lives under handlers/ (shared HTTP helpers in http.js).
@@ -113,6 +114,17 @@ const ROUTES = [
   },
   { method: 'GET', pattern: /^\/api\/customers\/?$/, handler: (req, res) => handleGetCustomers(req, res) },
   { method: 'POST', pattern: /^\/api\/customers\/?$/, handler: (req, res) => handleCreateCustomer(req, res) },
+  // Correct or delete a client: coach only (specs/021).
+  {
+    method: 'PATCH',
+    pattern: /^\/api\/customers\/([^/]+)\/?$/,
+    handler: (req, res, m) => handleUpdateClient(req, res, decodeURIComponent(m[1])),
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/customers\/([^/]+)\/?$/,
+    handler: (req, res, m) => handleDeleteClient(req, res, decodeURIComponent(m[1])),
+  },
   {
     method: 'GET',
     pattern: /^\/api\/customers\/([^/]+)\/content\/?$/,

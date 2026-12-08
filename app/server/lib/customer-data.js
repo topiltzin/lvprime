@@ -417,7 +417,7 @@ function accountsError(where, error) {
 }
 
 // Test-only: replaces the account lookups below with an in-memory store
-// ({ getByAuthUserId, getAccess, link, setMustChange, create }); pass null to restore.
+// ({ getByAuthUserId, getAccess, link, setMustChange, create, getName, rename, purge }); pass null to restore.
 let accountsOverride = null;
 export function setAccountsForTests(impl) {
   accountsOverride = impl || null;
@@ -483,6 +483,44 @@ export async function setMustChangePassword(slug, value) {
     .maybeSingle();
   if (error) throw accountsError(`setMustChangePassword(${slug})`, error);
   if (!data) throw new CustomerNotFoundError(slug);
+}
+
+// ---- Coach corrections and deletion (specs/021-edit-delete-clients) ----
+
+export async function getCustomerName(slug) {
+  assertValidSlug(slug);
+  if (accountsOverride) return accountsOverride.getName(slug);
+  return (await getCustomer(slug)).name;
+}
+
+export async function renameCustomer(slug, name) {
+  assertValidSlug(slug);
+  if (accountsOverride) return accountsOverride.rename(slug, name);
+  const { data, error } = await getSupabaseClient()
+    .from('customers')
+    .update({ name, updated_at: new Date().toISOString() })
+    .eq('slug', slug)
+    .select('slug')
+    .maybeSingle();
+  if (error) throw dbError(`renameCustomer(${slug})`, error);
+  if (!data) throw new CustomerNotFoundError(slug);
+}
+
+const TABLES_BY_CUSTOMER_ID = ['programs', 'feedbacks', 'notes', 'nutrition_plans', 'offline_queue_entries', 'sync_events'];
+
+/** Deletes a client's rows for good. Tables keyed by slug cascade from the client row. */
+export async function purgeCustomer(slug) {
+  assertValidSlug(slug);
+  if (accountsOverride) return accountsOverride.purge(slug);
+  const supabase = getSupabaseClient();
+  const { id } = await getCustomer(slug);
+  for (const table of TABLES_BY_CUSTOMER_ID) {
+    const { error } = await supabase.from(table).delete().eq('customer_id', id);
+    // A table that was never created holds nothing of this client.
+    if (error && error.code !== '42P01' && error.code !== 'PGRST205') throw dbError(`purgeCustomer(${slug}) ${table}`, error);
+  }
+  const { error } = await supabase.from('customers').delete().eq('id', id);
+  if (error) throw dbError(`purgeCustomer(${slug})`, error);
 }
 
 // ---- Customer upsert (used by the migration script) ----

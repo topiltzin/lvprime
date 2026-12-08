@@ -37,7 +37,7 @@ async function world(t) {
       users.set(email, { id: 'user-ana', email });
       return { user: users.get(email) };
     },
-    findUserByEmail: async (email) => ({ user: users.get(email) ?? null }),
+    getEmail: async (id) => ({ email: [...users.values()].find((u) => u.id === id)?.email ?? null }),
     deleteUser: async () => ({}),
     setPassword: async () => ({}),
   });
@@ -46,6 +46,10 @@ async function world(t) {
     create: async (slug, name) => {
       customers.set(slug, { slug, name, auth_user_id: null, must_change_password: false, archived_at: null });
       return customers.get(slug);
+    },
+    getAccess: async (slug) => {
+      const c = customers.get(slug);
+      return { hasAccess: !!c?.auth_user_id, authUserId: c?.auth_user_id ?? null, mustChangePassword: !!c?.must_change_password };
     },
     link: async (slug, id) => void Object.assign(customers.get(slug), { auth_user_id: id, must_change_password: true }),
     setMustChange: async (slug, value) => void (customers.get(slug).must_change_password = value),

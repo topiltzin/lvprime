@@ -234,6 +234,13 @@ const supabaseAdmin = {
     }
     return { user: null };
   },
+  /** Resolves {} or { error: 'email_taken' | Error }. */
+  async setEmail(userId, email) {
+    const { error } = await adminClient().auth.admin.updateUserById(userId, { email, email_confirm: true });
+    if (!error) return {};
+    if (error.code === 'email_exists' || ALREADY_REGISTERED.test(error.message || '')) return { error: 'email_taken' };
+    return { error };
+  },
   async getEmail(userId) {
     const { data, error } = await adminClient().auth.admin.getUserById(userId);
     return error ? { error } : { email: data.user?.email || null };
@@ -256,6 +263,10 @@ export function setAuthPassword(userId, password) {
 
 export function findAuthUserByEmail(email) {
   return adminImpl.findUserByEmail(email);
+}
+
+export function setAuthEmail(userId, email) {
+  return adminImpl.setEmail(userId, email);
 }
 
 export function getAuthUserEmail(userId) {

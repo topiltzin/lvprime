@@ -400,3 +400,7 @@ form.public-form .home-button--quiet {
 form.public-form .home-button[hidden] {
   display: none;
 }
+
+form.public-form .home-button--danger {
+  color: var(--danger);
+}

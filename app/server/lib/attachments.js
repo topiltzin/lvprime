@@ -171,3 +171,24 @@ export async function ensureAttachmentsBucket() {
   if (error) throw storageError('ensureAttachmentsBucket', error);
   return true;
 }
+
+let removeAllOverride = null;
+/** Test-only: replaces removeAllAttachments; pass null to restore. */
+export function setRemoveAllAttachmentsForTests(fn) {
+  removeAllOverride = fn || null;
+}
+
+/** Deletes every file of a client who is being deleted. */
+export async function removeAllAttachments(slug) {
+  if (removeAllOverride) return removeAllOverride(slug);
+  let files;
+  try {
+    files = await listAttachments(slug);
+  } catch (err) {
+    if (/bucket not found/i.test(err.message)) return; // no bucket, so no files
+    throw err;
+  }
+  if (!files.length) return;
+  const { error } = await bucket().remove(files.map((f) => `${slug}/${f.relativePath}`));
+  if (error) throw storageError(`removeAllAttachments(${slug})`, error);
+}
