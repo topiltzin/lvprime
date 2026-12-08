@@ -39,6 +39,7 @@ async function world(t) {
     },
     findUserByEmail: async (email) => ({ user: users.get(email) ?? null }),
     deleteUser: async () => ({}),
+    setPassword: async () => ({}),
   });
   setAccountsForTests({
     getByAuthUserId: async (id) => [...customers.values()].find((c) => c.auth_user_id === id) ?? null,
@@ -74,11 +75,12 @@ async function newClient(t) {
 
 const send = (w, cookie, extra = {}) => w.call('POST', '/api/onboarding', { answers: ANSWERS, consent: true, lang: 'es', ...extra }, cookie);
 
-test('adding a paid client creates access, asks for the form and emails a password link', async (t) => {
+test('adding a paid client creates access, asks for the form and emails a temporary password', async (t) => {
   const { w, coach, slug, added, invite } = await newClient(t);
   assert.equal(added.body.emailSent, true);
   assert.equal(invite.to, 'ana@example.com');
-  assert.match(invite.text, /#\/reset-password\?token=/);
+  assert.match(invite.text, /Contraseña provisional: Lv[A-Za-z0-9]{11}\n/);
+  assert.match(invite.text, /https:\/\/app\.test\/#\/login/);
   assert.ok(w.onboarding.has(slug));
   const again = await w.call('POST', '/api/registrations/1/client', null, coach);
   assert.equal(again.body.error, 'already_added');
@@ -143,4 +145,15 @@ test('activity details are required only for someone who already exercises', () 
   const without = { ...ANSWERS, currentDays: '', currentMinutes: '', currentTypes: '' };
   assert.deepEqual(validateOnboarding(without).fields, {});
   assert.deepEqual(Object.keys(validateOnboarding({ ...without, regular: true }).fields), ['currentDays', 'currentMinutes', 'currentTypes']);
+});
+
+test('a new password can be sent only until the client sets their own', async (t) => {
+  const { w, coach, slug, invite } = await newClient(t);
+  const resend = () => w.call('POST', '/api/registrations/1/resend', null, coach);
+  assert.equal((await resend()).body.error, 'already_active');
+  assert.equal(w.emails.length, 0);
+  w.customers.get(slug).must_change_password = true;
+  assert.equal((await resend()).body.emailSent, true);
+  const password = (text) => text.match(/Contraseña provisional: (\S+)/)[1];
+  assert.notEqual(password(w.emails.at(-1).text), password(invite.text));
 });

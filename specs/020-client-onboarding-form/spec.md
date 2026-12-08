@@ -126,5 +126,5 @@ Closing note shown to the client: "Este cuestionario tiene como objetivo apoyar 
 - The Spanish wording is taken from the coach's PDF with the coach's changes; the tap options, the hip instruction and the English translation need the coach's review.
 - Pregnancy and postpartum questions are not included (coach's decision, 2026-12-08), so the one asked by the emailed questionnaire goes away with it.
 - The coach will supply their own PAR-Q later; replacing the provisional questions is a content change and does not block this feature. Each saved form records which question version was answered.
-- Clients choose their own password; no password is sent in plain text where it can be avoided.
+- The access email carries the user (their email), a random temporary password and the sign-in link; they must replace it at first sign-in, before the form (coach's decision, 2026-12-08).
 - Emails depend on a verified sending domain and the coach's email address being configured.

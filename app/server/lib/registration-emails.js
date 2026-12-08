@@ -36,17 +36,18 @@ export function paymentEmail(row, config) {
   ]);
 }
 
-export function invitationEmail(row, link) {
+export function invitationEmail(row, password, loginUrl) {
   const es = row.lang === 'es';
-  return message(es ? 'Tu acceso a LvPrime' : 'Your LvPrime access', [
+  return message(es ? 'Tu usuario de LvPrime ya está listo' : 'Your LvPrime account is ready', [
     es ? `Hola ${firstName(row.name)},` : `Hi ${firstName(row.name)},`,
     '',
-    es ? 'He recibido tu pago y ya tienes tu cuenta. Crea tu contraseña con este enlace (vence en 7 días):' : 'I have received your payment and your account is ready. Create your password with this link (valid for 7 days):',
+    es ? 'He recibido tu pago y tu usuario ya está listo.' : 'I have received your payment and your account is ready.',
     '',
-    link,
+    `${es ? 'Usuario' : 'User'}: ${row.email}`,
+    `${es ? 'Contraseña provisional' : 'Temporary password'}: ${password}`,
+    `${es ? 'Entra aquí' : 'Sign in here'}: ${loginUrl}`,
     '',
-    es ? `Después entra con tu correo (${row.email}) y completa tu cuestionario inicial.` : `Then sign in with your email (${row.email}) and fill in your initial questionnaire.`,
-    es ? 'Si el enlace venció, usa "¿Olvidaste tu contraseña?" en la pantalla de acceso.' : 'If the link has expired, use "Forgot your password?" on the sign-in screen.',
+    es ? 'Al entrar, cambia la contraseña provisional por una tuya. Después completa tu PAR-Q y tu cuestionario inicial.' : 'When you sign in, replace the temporary password with your own. Then fill in your PAR-Q and initial questionnaire.',
   ]);
 }
 

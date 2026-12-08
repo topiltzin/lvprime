@@ -89,7 +89,7 @@ function renderDetail(container, item, message = '') {
         const note = result.emailSent === undefined ? '' : t(result.emailSent ? 'reg.sent' : 'reg.notSent');
         renderDetail(container, result.registration, note);
       } catch (err) {
-        const known = ['email_taken', 'customer_exists'].includes(err.body?.error);
+        const known = ['email_taken', 'customer_exists', 'already_active'].includes(err.body?.error);
         status.textContent = t(known ? `reg.error.${err.body.error}` : 'reg.actionFailed');
         for (const b of actions.querySelectorAll('button')) b.disabled = false;
       }

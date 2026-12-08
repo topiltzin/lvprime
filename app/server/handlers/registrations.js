@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
-import { createAuthUser, createResetToken, deleteAuthUser, findAuthUserByEmail } from '../auth.js';
+import { createAuthUser, deleteAuthUser, findAuthUserByEmail, setAuthPassword } from '../auth.js';
 import { readJsonBodyOr422, sendJson } from '../http.js';
-import { createCustomer, CustomerExistsError, getCustomerByAuthUserId, linkCustomerAccount } from '../lib/customer-data.js';
+import { createCustomer, CustomerExistsError, getCustomerByAuthUserId, linkCustomerAccount, setMustChangePassword } from '../lib/customer-data.js';
 import { sendEmail } from '../lib/email.js';
 import { startOnboarding } from '../lib/onboarding.js';
 import * as store from '../lib/registrations.js';
@@ -18,7 +18,8 @@ const GENDERS = ['female', 'male', 'other', 'undisclosed'];
 const MAX_NEW_PER_HOUR = 20;
 const SAME_PLAN_COOLDOWN_MS = 10 * 60_000;
 const CHANGED_PLAN_COOLDOWN_MS = 60_000;
-const INVITE_SECONDS = 7 * 86_400;
+// No look-alike characters (0/O, 1/l/I): the client types this by hand.
+const PASSWORD_CHARS = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 const nowIso = () => new Date().toISOString();
 const appUrl = () => (process.env.APP_URL || 'http://localhost:5173').replace(/\/+$/, '');
@@ -57,13 +58,15 @@ async function sendPaymentDetails(row) {
   return sent;
 }
 
-// A set-password link (the password-reset token), so no password travels by email.
-// link_email_at records when the invitation last went out.
-async function sendInvitation(row, userId, slug) {
-  const customer = await getCustomerByAuthUserId(userId);
-  const token = createResetToken({ uid: userId, slug, v: customer?.updated_at ?? null }, INVITE_SECONDS);
-  const link = `${appUrl()}/#/reset-password?token=${encodeURIComponent(token)}`;
-  const sent = await trySend(row.email, invitationEmail(row, link));
+// Random per client and replaced at first sign-in (must_change_password). Never stored or logged.
+function provisionalPassword() {
+  const random = Array.from({ length: 10 }, () => PASSWORD_CHARS[crypto.randomInt(PASSWORD_CHARS.length)]);
+  return `Lv${random.join('')}${crypto.randomInt(2, 10)}`;
+}
+
+// link_email_at records when the access email last went out.
+async function sendInvitation(row, password) {
+  const sent = await trySend(row.email, invitationEmail(row, password, `${appUrl()}/#/login`));
   if (sent) await store.updateRegistration(row.id, { link_email_at: nowIso() });
   return sent;
 }
@@ -215,8 +218,8 @@ export async function handleAddClient(req, res, id) {
   const slug = slugifyName(row.name);
   if (!slug) return sendJson(res, 422, { error: 'validation_failed', fields: { name: 'invalid' } });
 
-  // The password is random and discarded: the client sets their own from the invitation.
-  const created = await createAuthUser(row.email, `${crypto.randomBytes(18).toString('base64url')}a1`);
+  const password = provisionalPassword();
+  const created = await createAuthUser(row.email, password);
   if (created.error === 'email_taken') return sendJson(res, 409, { error: 'email_taken' });
   if (created.error) {
     console.error('Create account error:', created.error);
@@ -235,10 +238,11 @@ export async function handleAddClient(req, res, id) {
   }
   await startOnboarding(slug);
   await store.updateRegistration(row.id, { client_slug: slug });
-  await replyWithDetail(res, id, { emailSent: await sendInvitation(row, created.user.id, slug) });
+  await replyWithDetail(res, id, { emailSent: await sendInvitation(row, password) });
 }
 
-// Sends the payment details again, or the invitation once the client has been added.
+// Sends the payment details again, or, once the client has been added, a new provisional
+// password. Never after they set their own: that would undo it.
 export async function handleResend(req, res, id) {
   const row = await store.getRegistration(id);
   if (!row) return notFound(res);
@@ -246,7 +250,17 @@ export async function handleResend(req, res, id) {
   if (!row.client_slug) return sendJson(res, 409, { error: 'not_added' });
   const found = await findAuthUserByEmail(row.email);
   if (found.error || !found.user) return sendJson(res, 409, { error: 'not_added' });
-  await replyWithDetail(res, id, { emailSent: await sendInvitation(row, found.user.id, row.client_slug) });
+  const customer = await getCustomerByAuthUserId(found.user.id);
+  if (!customer) return sendJson(res, 409, { error: 'not_added' });
+  if (!customer.must_change_password) return sendJson(res, 409, { error: 'already_active' });
+  const password = provisionalPassword();
+  const updated = await setAuthPassword(found.user.id, password);
+  if (updated.error) {
+    console.error('Reset password error:', updated.error);
+    return sendJson(res, 502, { error: 'auth_unavailable' });
+  }
+  await setMustChangePassword(customer.slug, true);
+  await replyWithDetail(res, id, { emailSent: await sendInvitation(row, password) });
 }
 
 export async function handleDeleteRegistration(req, res, id) {
