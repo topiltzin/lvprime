@@ -35,6 +35,9 @@ export async function setup(t) {
     async findPendingByEmail(email) {
       return copy([...rows.values()].find((r) => r.email === email && r.status === 'pending'));
     },
+    async findLatestByEmail(email) {
+      return copy([...rows.values()].reverse().find((r) => r.email === email));
+    },
     async countCreatedSince(iso) {
       return [...rows.values()].filter((r) => r.created_at >= iso).length;
     },

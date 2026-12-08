@@ -1,10 +1,10 @@
 import {
+  addRegistrationClient,
   deleteRegistration,
   getRegistration,
   getRegistrations,
   markRegistrationPaid,
   resendRegistration,
-  revokeRegistrationLink,
 } from '../api-client.js';
 import { element } from '../components/form-field.js';
 import { formatDate } from '../lib/format.js';
@@ -88,8 +88,9 @@ function renderDetail(container, item, message = '') {
         const result = await run();
         const note = result.emailSent === undefined ? '' : t(result.emailSent ? 'reg.sent' : 'reg.notSent');
         renderDetail(container, result.registration, note);
-      } catch {
-        status.textContent = t('reg.actionFailed');
+      } catch (err) {
+        const known = ['email_taken', 'customer_exists'].includes(err.body?.error);
+        status.textContent = t(known ? `reg.error.${err.body.error}` : 'reg.actionFailed');
         for (const b of actions.querySelectorAll('button')) b.disabled = false;
       }
     });
@@ -98,8 +99,14 @@ function renderDetail(container, item, message = '') {
   };
 
   if (item.status === 'pending') action('reg.markPaid', () => markRegistrationPaid(item.id), 'home-button');
-  if (item.status !== 'completed') action('reg.resend', () => resendRegistration(item.id));
-  if (item.status === 'paid' && item.linkActive) action('reg.revoke', () => revokeRegistrationLink(item.id));
+  if (item.status !== 'pending' && !item.clientSlug) action('reg.addClient', () => addRegistrationClient(item.id), 'home-button');
+  if (item.status === 'pending') action('reg.resend', () => resendRegistration(item.id));
+  if (item.clientSlug) {
+    action('reg.resendInvite', () => resendRegistration(item.id));
+    const client = element('a', 'home-button', t('reg.viewClient'));
+    client.href = `#/customers/${encodeURIComponent(item.clientSlug)}`;
+    actions.appendChild(client);
+  }
   const whatsapp = element('a', 'home-button home-button--quiet', t('reg.whatsapp'));
   Object.assign(whatsapp, { href: item.whatsappUrl, target: '_blank', rel: 'noopener noreferrer' });
   actions.appendChild(whatsapp);

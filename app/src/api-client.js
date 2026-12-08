@@ -5,8 +5,9 @@
 import { getLang, hasString, t } from './lib/i18n.js';
 
 class ApiError extends Error {
-  constructor(message, status, fields) {
+  constructor(message, status, fields, body) {
     super(message);
+    this.body = body || null;
     this.status = status;
     this.fields = fields || null;
   }
@@ -60,7 +61,7 @@ async function request(path, options = {}, skipAuthHandler = false) {
   }
 
   if (!res.ok) {
-    throw new ApiError(errorMessage(body, res.status), res.status, body?.fields || null);
+    throw new ApiError(errorMessage(body, res.status), res.status, body?.fields || null, body);
   }
   return body;
 }
@@ -268,12 +269,19 @@ export { ApiError };
 const post = (path, body, skipAuthHandler) => request(path, { method: 'POST', body: JSON.stringify(body ?? {}) }, skipAuthHandler);
 
 export const submitRegistration = (data) => post('/api/registrations', data, true);
-export const openQuestionnaire = (token) => post('/api/questionnaire/open', { token }, true);
-export const submitQuestionnaire = (data) => post('/api/questionnaire', data, true);
 
 export const getRegistrations = () => request('/api/registrations');
 export const getRegistration = (id) => request(`/api/registrations/${id}`);
 export const markRegistrationPaid = (id) => post(`/api/registrations/${id}/paid`);
 export const resendRegistration = (id) => post(`/api/registrations/${id}/resend`);
-export const revokeRegistrationLink = (id) => post(`/api/registrations/${id}/revoke`);
+export const addRegistrationClient = (id) => post(`/api/registrations/${id}/client`);
 export const deleteRegistration = (id) => request(`/api/registrations/${id}`, { method: 'DELETE' });
+
+// ---- Onboarding form (specs/020): the client sends it, the coach reads it ----
+
+const onboardingPath = (slug) => `/api/customers/${encodeURIComponent(slug)}/onboarding`;
+export const getOwnOnboarding = () => request('/api/onboarding');
+export const submitOnboarding = (data) => post('/api/onboarding', data);
+export const getOnboarding = (slug) => request(onboardingPath(slug));
+export const saveOnboardingNotes = (slug, notes) => request(`${onboardingPath(slug)}/notes`, { method: 'PUT', body: JSON.stringify({ notes }) });
+export const deleteOnboarding = (slug) => request(onboardingPath(slug), { method: 'DELETE' });

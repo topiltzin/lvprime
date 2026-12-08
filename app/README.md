@@ -42,6 +42,8 @@ Coach-only fitness/nutrition dashboard. Customer data (program, feedback, notes,
 
    Plan registrations (specs/019) need one table: run `server/migrations/020-registrations.sql` in the SQL Editor, then check it with `node --env-file=.env.local server/migrations/020-registrations.js`. To email the payment details set `PAYMENT_ACCOUNT_HOLDER`, `PAYMENT_IBAN`, `COACH_EMAIL` and `COACH_WHATSAPP` (also in Vercel, with `APP_URL`), and verify a domain in Resend: without one, emails only reach your own Resend account. Without the payment variables, registrations are saved and flagged "email not sent". The public page shows only to signed-out visitors, so leave `COACH_AUTH_DISABLED` unset to see it locally.
 
+   New-client onboarding form (specs/020): run `server/migrations/021-client-onboarding.sql` in the SQL Editor **before** publishing, then check it with `node --env-file=.env.local server/migrations/021-client-onboarding.js`. Every client given sign-in access afterwards fills in the PAR-Q and initial questionnaire first; `COACH_EMAIL` is notified when they send it.
+
 6. **Run the dev server**:
    ```bash
    npm run dev

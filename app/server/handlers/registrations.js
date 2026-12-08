@@ -1,12 +1,16 @@
+import crypto from 'node:crypto';
+import { createAuthUser, createResetToken, deleteAuthUser, findAuthUserByEmail } from '../auth.js';
 import { readJsonBodyOr422, sendJson } from '../http.js';
+import { createCustomer, CustomerExistsError, getCustomerByAuthUserId, linkCustomerAccount } from '../lib/customer-data.js';
 import { sendEmail } from '../lib/email.js';
+import { startOnboarding } from '../lib/onboarding.js';
 import * as store from '../lib/registrations.js';
-import { concept, newRegistrationNotice, paymentEmail, questionnaireDoneNotice, questionnaireEmail } from '../lib/registration-emails.js';
+import { slugifyName } from '../measurements.js';
+import { concept, invitationEmail, newRegistrationNotice, paymentEmail } from '../lib/registration-emails.js';
 import { getPlan } from '../../src/lib/plans.js';
-import { QUESTIONNAIRE_VERSION, validateAnswers } from '../../src/lib/questionnaire.js';
 
-// Plan registrations (specs/019 contracts/api.md). Public: register, open and send the
-// questionnaire. Everything else is coach-only (server/index.js).
+// Plan registrations (specs/019 contracts/api.md, specs/020). Public: register. Everything
+// else is coach-only (server/index.js).
 // Field errors are codes ('invalid', 'underage'); the page words them in its language.
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -14,13 +18,11 @@ const GENDERS = ['female', 'male', 'other', 'undisclosed'];
 const MAX_NEW_PER_HOUR = 20;
 const SAME_PLAN_COOLDOWN_MS = 10 * 60_000;
 const CHANGED_PLAN_COOLDOWN_MS = 60_000;
-const LINK_DAYS = 14;
+const INVITE_SECONDS = 7 * 86_400;
 
 const nowIso = () => new Date().toISOString();
 const appUrl = () => (process.env.APP_URL || 'http://localhost:5173').replace(/\/+$/, '');
 const registrationsUrl = () => `${appUrl()}/#/registrations`;
-const questionnaireUrl = (row) => `${appUrl()}/#/cuestionario/${store.createLinkToken(row)}`;
-const linkExpiry = () => new Date(Date.now() + LINK_DAYS * 86_400_000).toISOString();
 
 function paymentConfig() {
   const config = {
@@ -55,8 +57,13 @@ async function sendPaymentDetails(row) {
   return sent;
 }
 
-async function sendQuestionnaireLink(row) {
-  const sent = await trySend(row.email, questionnaireEmail(row, questionnaireUrl(row)));
+// A set-password link (the password-reset token), so no password travels by email.
+// link_email_at records when the invitation last went out.
+async function sendInvitation(row, userId, slug) {
+  const customer = await getCustomerByAuthUserId(userId);
+  const token = createResetToken({ uid: userId, slug, v: customer?.updated_at ?? null }, INVITE_SECONDS);
+  const link = `${appUrl()}/#/reset-password?token=${encodeURIComponent(token)}`;
+  const sent = await trySend(row.email, invitationEmail(row, link));
   if (sent) await store.updateRegistration(row.id, { link_email_at: nowIso() });
   return sent;
 }
@@ -137,48 +144,6 @@ export async function handleRegister(req, res) {
   sendJson(res, 200, { ok: true, emailSent });
 }
 
-// ---- Questionnaire (public, by personal link) ----
-
-const linkInvalid = (res) => sendJson(res, 410, { error: 'link_invalid' });
-
-export async function handleOpenQuestionnaire(req, res) {
-  const body = await readJsonBodyOr422(req, res);
-  if (body === undefined) return;
-  const row = await store.readLinkToken(body?.token);
-  if (!row) return linkInvalid(res);
-  sendJson(res, 200, { firstName: row.name.trim().split(/\s+/)[0], lang: row.lang, version: QUESTIONNAIRE_VERSION });
-}
-
-export async function handleSubmitQuestionnaire(req, res) {
-  const body = await readJsonBodyOr422(req, res);
-  if (body === undefined) return;
-  const row = await store.readLinkToken(body?.token);
-  if (!row) return linkInvalid(res);
-
-  const { parq, lifestyle, fields } = validateAnswers(body.parq, body.lifestyle);
-  if (body.consent !== true) fields.consent = 'invalid';
-  if (Object.keys(fields).length) return invalid(res, fields);
-
-  const parqFlag = Object.values(parq).includes(true);
-  const saved = await store.updateRegistration(
-    row.id,
-    {
-      parq,
-      lifestyle,
-      questionnaire_version: QUESTIONNAIRE_VERSION,
-      parq_flag: parqFlag,
-      health_consent_at: nowIso(),
-      completed_at: nowIso(),
-      link_expires_at: null,
-      status: 'completed',
-    },
-    { expectedStatus: 'paid' },
-  );
-  if (!saved) return linkInvalid(res);
-  await trySend(process.env.COACH_EMAIL, questionnaireDoneNotice(saved, registrationsUrl()));
-  sendJson(res, 200, { ok: true, parqFlag });
-}
-
 // ---- Coach ----
 
 function summary(row) {
@@ -197,8 +162,7 @@ function summary(row) {
     createdAt: row.created_at,
     paidAt: row.paid_at ?? null,
     completedAt: row.completed_at ?? null,
-    linkActive: store.hasActiveLink(row),
-    emailFailed: (row.status === 'pending' && !row.payment_email_at) || (row.status === 'paid' && !row.link_email_at),
+    emailFailed: row.status === 'pending' && !row.payment_email_at,
     parqFlag: !!row.parq_flag,
   };
 }
@@ -208,7 +172,6 @@ function whatsappUrl(row) {
   const config = paymentConfig();
   let text = row.lang === 'es' ? `Hola ${row.name},` : `Hi ${row.name},`;
   if (row.status === 'pending' && config) text = paymentEmail(row, config).text;
-  else if (store.hasActiveLink(row)) text = questionnaireEmail(row, questionnaireUrl(row)).text;
   return `https://wa.me/${row.phone.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 }
 
@@ -216,6 +179,7 @@ const detail = (row) => ({
   ...summary(row),
   parq: row.parq ?? null,
   lifestyle: row.lifestyle ?? null,
+  clientSlug: row.client_slug ?? null,
   whatsappUrl: whatsappUrl(row),
 });
 
@@ -237,32 +201,52 @@ export function handleGetRegistration(req, res, id) {
 }
 
 export async function handleMarkPaid(req, res, id) {
-  const row = await store.updateRegistration(
-    id,
-    { status: 'paid', paid_at: nowIso(), link_expires_at: linkExpiry(), link_email_at: null },
-    { expectedStatus: 'pending' },
-  );
-  // Not pending any more (double tap): nothing to send.
-  if (!row) return replyWithDetail(res, id);
-  const emailSent = await sendQuestionnaireLink(row);
-  await replyWithDetail(res, id, { emailSent });
+  await store.updateRegistration(id, { status: 'paid', paid_at: nowIso(), link_email_at: null }, { expectedStatus: 'pending' });
+  await replyWithDetail(res, id);
 }
 
-export async function handleResend(req, res, id) {
-  let row = await store.getRegistration(id);
-  if (!row) return notFound(res);
-  if (row.status === 'completed') return sendJson(res, 409, { error: 'already_completed' });
-  if (row.status === 'pending') return replyWithDetail(res, id, { emailSent: await sendPaymentDetails(row) });
-  row = await store.updateRegistration(id, { link_expires_at: linkExpiry(), link_email_at: null }, { expectedStatus: 'paid' });
-  if (!row) return replyWithDetail(res, id);
-  await replyWithDetail(res, id, { emailSent: await sendQuestionnaireLink(row) });
-}
-
-export async function handleRevokeLink(req, res, id) {
+// POST /api/registrations/<id>/client: creates the client and their sign-in from a paid
+// registration, asks them for the onboarding form and emails the invitation.
+export async function handleAddClient(req, res, id) {
   const row = await store.getRegistration(id);
   if (!row) return notFound(res);
-  await store.updateRegistration(id, { link_version: row.link_version + 1, link_expires_at: null }, { expectedStatus: 'paid' });
-  await replyWithDetail(res, id);
+  if (row.status === 'pending') return sendJson(res, 409, { error: 'not_paid' });
+  if (row.client_slug) return sendJson(res, 409, { error: 'already_added', slug: row.client_slug });
+  const slug = slugifyName(row.name);
+  if (!slug) return sendJson(res, 422, { error: 'validation_failed', fields: { name: 'invalid' } });
+
+  // The password is random and discarded: the client sets their own from the invitation.
+  const created = await createAuthUser(row.email, `${crypto.randomBytes(18).toString('base64url')}a1`);
+  if (created.error === 'email_taken') return sendJson(res, 409, { error: 'email_taken' });
+  if (created.error) {
+    console.error('Create account error:', created.error);
+    return sendJson(res, 502, { error: 'auth_unavailable' });
+  }
+
+  try {
+    await createCustomer(slug, row.name);
+    await linkCustomerAccount(slug, created.user.id);
+  } catch (err) {
+    // Don't leave a sign-in that belongs to no customer.
+    await deleteAuthUser(created.user.id).catch((e) => console.error('Cleanup failed:', e));
+    // A client with that name exists: the coach gives access from their page instead.
+    if (err instanceof CustomerExistsError) return sendJson(res, 409, { error: 'customer_exists', slug });
+    throw err;
+  }
+  await startOnboarding(slug);
+  await store.updateRegistration(row.id, { client_slug: slug });
+  await replyWithDetail(res, id, { emailSent: await sendInvitation(row, created.user.id, slug) });
+}
+
+// Sends the payment details again, or the invitation once the client has been added.
+export async function handleResend(req, res, id) {
+  const row = await store.getRegistration(id);
+  if (!row) return notFound(res);
+  if (row.status === 'pending') return replyWithDetail(res, id, { emailSent: await sendPaymentDetails(row) });
+  if (!row.client_slug) return sendJson(res, 409, { error: 'not_added' });
+  const found = await findAuthUserByEmail(row.email);
+  if (found.error || !found.user) return sendJson(res, 409, { error: 'not_added' });
+  await replyWithDetail(res, id, { emailSent: await sendInvitation(row, found.user.id, row.client_slug) });
 }
 
 export async function handleDeleteRegistration(req, res, id) {

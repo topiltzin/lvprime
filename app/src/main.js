@@ -4,7 +4,7 @@ import { renderLogin } from './views/login-view.js';
 import { renderChangePassword } from './views/change-password-view.js';
 import { renderResetPassword } from './views/reset-password-view.js';
 import { renderHome } from './views/home-view.js';
-import { renderQuestionnaire } from './views/questionnaire-view.js';
+import { renderOnboarding } from './views/onboarding-view.js';
 import { renderRegistrations } from './views/registrations-view.js';
 import { getSession, getWelcomeDue, logout, markWelcomeSeen, setPasswordRequiredHandler, setUnauthorizedHandler } from './api-client.js';
 import { t } from './lib/i18n.js';
@@ -99,19 +99,8 @@ async function start() {
   const resetMatch = window.location.hash.match(/^#\/reset-password\?token=(.+)$/);
   if (resetMatch) {
     await renderResetPassword(app, decodeURIComponent(resetMatch[1]));
-    window.location.hash = '#/';
+    window.location.hash = '#/login'; // also how a new client arrives from the invitation
     window.location.reload();
-    return;
-  }
-
-  // The personal questionnaire link works with or without a session and replaces the app.
-  const quizMatch = window.location.hash.match(/^#\/cuestionario\/([^/?]+)$/);
-  if (quizMatch) {
-    document.getElementById('header-account').replaceChildren();
-    document.getElementById('header-lang').replaceChildren();
-    window.addEventListener('hashchange', () => window.location.reload());
-    window.removeEventListener('hashchange', render);
-    await renderQuestionnaire(app, quizMatch[1]);
     return;
   }
 
@@ -134,6 +123,17 @@ async function start() {
     return;
   }
   if (!session?.authenticated) session = null;
+
+  // A new client fills in the onboarding form before anything else (specs/020).
+  if (session?.onboardingRequired) {
+    window.removeEventListener('hashchange', render);
+    renderHeaderAccount(document.getElementById('header-account'), session);
+    sidebar.hidden = true;
+    await renderOnboarding(app, session);
+    window.location.hash = '#/';
+    window.location.reload();
+    return;
+  }
 
   if (!session && isPublicHash()) {
     publicMode = true;

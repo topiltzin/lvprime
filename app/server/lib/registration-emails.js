@@ -31,22 +31,22 @@ export function paymentEmail(row, config) {
     `IBAN: ${config.iban}`,
     `${es ? 'Concepto' : 'Reference'}: ${concept(row.id)}`,
     '',
-    es ? 'Cuando reciba el pago te enviaré el enlace al cuestionario de salud.' : 'Once the payment arrives I will send you the link to the health questionnaire.',
+    es ? 'Cuando reciba el pago te enviaré tu acceso a la app, donde completarás tu cuestionario inicial.' : 'Once the payment arrives I will send you access to the app, where you will fill in your initial questionnaire.',
     es ? `Dudas: ${config.email} · WhatsApp ${config.whatsapp}` : `Questions: ${config.email} · WhatsApp ${config.whatsapp}`,
   ]);
 }
 
-export function questionnaireEmail(row, link) {
+export function invitationEmail(row, link) {
   const es = row.lang === 'es';
-  const date = new Date(row.link_expires_at).toISOString().slice(0, 10);
-  return message(es ? 'Pago recibido: completa tu cuestionario' : 'Payment received: fill in your questionnaire', [
+  return message(es ? 'Tu acceso a LvPrime' : 'Your LvPrime access', [
     es ? `Hola ${firstName(row.name)},` : `Hi ${firstName(row.name)},`,
     '',
-    es ? 'He recibido tu pago. Antes de preparar tu programa necesito que completes el PAR-Q y el cuestionario de salud y estilo de vida:' : 'I have received your payment. Before I prepare your program, please fill in the PAR-Q and the health and lifestyle questionnaire:',
+    es ? 'He recibido tu pago y ya tienes tu cuenta. Crea tu contraseña con este enlace (vence en 7 días):' : 'I have received your payment and your account is ready. Create your password with this link (valid for 7 days):',
     '',
     link,
     '',
-    es ? `El enlace es personal y vence el ${date}.` : `The link is personal and expires on ${date}.`,
+    es ? `Después entra con tu correo (${row.email}) y completa tu cuestionario inicial.` : `Then sign in with your email (${row.email}) and fill in your initial questionnaire.`,
+    es ? 'Si el enlace venció, usa "¿Olvidaste tu contraseña?" en la pantalla de acceso.' : 'If the link has expired, use "Forgot your password?" on the sign-in screen.',
   ]);
 }
 
@@ -59,11 +59,11 @@ export function newRegistrationNotice(row, registrationsUrl) {
   ]);
 }
 
-export function questionnaireDoneNotice(row, registrationsUrl) {
-  return message(`Cuestionario completado: ${row.name}`, [
-    `${row.name} ha completado el cuestionario.`,
-    ...(row.parq_flag ? ['Revisar PAR-Q antes de empezar.'] : []),
+export function onboardingDoneNotice(name, parqFlag, clientUrl) {
+  return message(`Cuestionario inicial completado: ${name}`, [
+    `${name} ha completado el cuestionario inicial.`,
+    ...(parqFlag ? ['Revisar PAR-Q antes de empezar.'] : []),
     '',
-    registrationsUrl,
+    clientUrl,
   ]);
 }

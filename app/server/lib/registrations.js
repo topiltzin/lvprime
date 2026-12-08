@@ -1,9 +1,7 @@
-import crypto from 'node:crypto';
-import { signQuestionnaireLink } from '../auth.js';
 import { getSupabaseClient } from './database-client.js';
 import { DatabaseError } from './customer-data.js';
 
-// Access to the `registrations` table (specs/019 data-model.md) and the questionnaire link.
+// Access to the `registrations` table (specs/019 data-model.md).
 // Names, contact details and health answers are never logged.
 
 // Everything the coach's list needs: no health answers.
@@ -28,6 +26,12 @@ function check({ data, error }, context) {
 export async function findPendingByEmail(email) {
   if (override) return override.findPendingByEmail(email);
   return check(await db().select('*').eq('email', email).eq('status', 'pending').maybeSingle(), 'registrations(find)');
+}
+
+export async function findLatestByEmail(email) {
+  if (override) return override.findLatestByEmail(email);
+  const query = db().select('birth_date, gender').eq('email', email).order('id', { ascending: false }).limit(1);
+  return check(await query.maybeSingle(), 'registrations(latest)');
 }
 
 export async function countCreatedSince(iso) {
@@ -68,29 +72,4 @@ export async function removeRegistration(id) {
   if (override) return override.remove(id);
   const data = check(await db().delete().eq('id', id).select('id'), `registrations(delete ${id})`);
   return data.length > 0;
-}
-
-// ---- Questionnaire link (research R3): id.HMAC(id, version, expiry); nothing is stored. ----
-
-function signature(row) {
-  return signQuestionnaireLink(`${row.id}.${row.link_version}.${Date.parse(row.link_expires_at)}`);
-}
-
-export function hasActiveLink(row) {
-  return row.status === 'paid' && !!row.link_expires_at && Date.parse(row.link_expires_at) > Date.now();
-}
-
-export function createLinkToken(row) {
-  return `${row.id}.${signature(row)}`;
-}
-
-/** The registration a token opens, or null (forged, expired, revoked or already used). */
-export async function readLinkToken(token) {
-  const match = typeof token === 'string' && token.match(/^(\d{1,15})\.([A-Za-z0-9_-]{43})$/);
-  if (!match) return null;
-  const row = await getRegistration(Number(match[1]));
-  if (!row || !hasActiveLink(row)) return null;
-  const expected = Buffer.from(signature(row));
-  const given = Buffer.from(match[2]);
-  return expected.length === given.length && crypto.timingSafeEqual(expected, given) ? row : null;
 }

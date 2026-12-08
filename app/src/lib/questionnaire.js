@@ -1,12 +1,8 @@
-// PAR-Q and health/lifestyle questions (specs/019 contracts/ui.md), shared by the page and
-// the server. The coach confirms the wording before publishing; bump QUESTIONNAIRE_VERSION
-// when a question changes, so stored answers stay readable against what was asked.
-
-export const QUESTIONNAIRE_VERSION = 1;
-export const MAX_TEXT = 1000;
+// The PAR-Q (the coach's PDF, DOC-20261010-WA0033) and the health/lifestyle questions of the
+// former emailed questionnaire (specs/019), kept so stored answers stay readable.
 
 const yesno = (id, es, en) => ({ id, type: 'yesno', required: true, label: { es, en } });
-const text = (id, es, en, required = true) => ({ id, type: 'text', required, label: { es, en } });
+const text = (id, es, en) => ({ id, type: 'text', label: { es, en } });
 
 export const PARQ = [
   yesno('heart', '¿Algún médico te ha dicho que tienes un problema de corazón y que solo hagas actividad física recomendada por un médico?', 'Has your doctor ever said that you have a heart condition and that you should only do physical activity recommended by a doctor?'),
@@ -14,7 +10,7 @@ export const PARQ = [
   yesno('chestPainRest', 'En el último mes, ¿has tenido dolor en el pecho sin estar haciendo actividad física?', 'In the past month, have you had chest pain when you were not doing physical activity?'),
   yesno('dizziness', '¿Pierdes el equilibrio por mareos o has perdido el conocimiento alguna vez?', 'Do you lose your balance because of dizziness or do you ever lose consciousness?'),
   yesno('joints', '¿Tienes algún problema de huesos o articulaciones que pueda empeorar al cambiar tu actividad física?', 'Do you have a bone or joint problem that could be made worse by a change in your physical activity?'),
-  yesno('bloodPressureMeds', '¿Tu médico te receta actualmente medicamentos para la tensión arterial o el corazón?', 'Is your doctor currently prescribing drugs for your blood pressure or heart condition?'),
+  yesno('bloodPressureMeds', '¿Tu médico te receta actualmente medicamentos para la tensión arterial o el corazón?', 'Is your doctor currently prescribing medication for blood pressure or a heart condition?'),
   yesno('otherReason', '¿Conoces alguna otra razón por la que no deberías hacer actividad física?', 'Do you know of any other reason why you should not do physical activity?'),
 ];
 
@@ -42,34 +38,3 @@ export const LIFESTYLE = [
   text('availability', '¿Cuántos días y cuántos minutos puedes entrenar?', 'How many days and minutes can you train?'),
 ];
 
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-
-function readAnswer(question, value) {
-  if (question.type === 'yesno') return typeof value === 'boolean' ? value : undefined;
-  if (question.type === 'scale') return Number.isInteger(value) && value >= 1 && value <= 5 ? value : undefined;
-  if (question.type === 'choice') return question.options.some((o) => o.value === value) ? value : undefined;
-  const trimmed = typeof value === 'string' ? value.trim() : '';
-  if (trimmed.length > MAX_TEXT) return undefined;
-  if (!trimmed) return question.required ? undefined : '';
-  return trimmed;
-}
-
-/**
- * { fields, parq, lifestyle }: fields names every invalid answer ("parq.heart", or "parq" for
- * an unknown id); parq and lifestyle hold only known, cleaned answers.
- */
-export function validateAnswers(parq, lifestyle) {
-  const fields = {};
-  const clean = (group, questions, answers) => {
-    const given = isObject(answers) ? answers : {};
-    if (Object.keys(given).some((id) => !questions.some((q) => q.id === id))) fields[group] = 'invalid';
-    const out = {};
-    for (const question of questions) {
-      const value = readAnswer(question, given[question.id]);
-      if (value === undefined) fields[`${group}.${question.id}`] = 'invalid';
-      else out[question.id] = value;
-    }
-    return out;
-  };
-  return { parq: clean('parq', PARQ, parq), lifestyle: clean('lifestyle', LIFESTYLE, lifestyle), fields };
-}

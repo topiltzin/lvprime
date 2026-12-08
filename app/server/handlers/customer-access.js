@@ -7,6 +7,7 @@ import {
   linkCustomerAccount,
   setMustChangePassword,
 } from '../lib/customer-data.js';
+import { startOnboarding } from '../lib/onboarding.js';
 
 // Coach gives a customer sign-in access, or resets their password
 // (specs/015-login-coach-customer-roles contracts/auth-api.md).
@@ -66,6 +67,7 @@ export async function handleCreateAccess(req, res, slug) {
     throw err;
   }
 
+  await startOnboarding(slug); // new access: ask for the initial questionnaire (specs/020)
   sendJson(res, 201, { slug, email: created.user.email, mustChangePassword: true });
 }
 

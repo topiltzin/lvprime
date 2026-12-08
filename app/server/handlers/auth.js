@@ -9,6 +9,7 @@ import {
 import { resolveActor } from '../access.js';
 import { PayloadTooLargeError, readJsonBody, readJsonBodyOr422, sendJson } from '../http.js';
 import { AccountsUnavailableError, getCustomerByAuthUserId, setMustChangePassword } from '../lib/customer-data.js';
+import { isOnboardingPending } from '../lib/onboarding.js';
 
 const EMAIL_PATTERN =/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -84,6 +85,7 @@ export async function handleSession(req, res) {
     name: customer ? actor.customer.name || null : null,
     mustChangePassword: customer ? !!actor.customer.must_change_password : false,
     disabled: customer ? !!actor.customer.archived_at : false,
+    onboardingRequired: customer ? await isOnboardingPending(actor.slug) : false,
   });
 }
 

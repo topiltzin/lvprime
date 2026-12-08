@@ -1,5 +1,6 @@
 import { getSession, isAuthDisabled } from './auth.js';
 import { AccountsUnavailableError, getCustomerByAuthUserId } from './lib/customer-data.js';
+import { isOnboardingPending } from './lib/onboarding.js';
 
 // Per-request authorization (specs/015-login-coach-customer-roles research R4-R6).
 //
@@ -8,6 +9,7 @@ import { AccountsUnavailableError, getCustomerByAuthUserId } from './lib/custome
 //   'customer-own'  coach, or the customer whose slug is in the URL
 //   'any'           any signed-in user, coach or customer (e.g. the chat assistant)
 //   'signed-in'     any signed-in user, even a customer who must still set a password
+//   'onboarding'    the onboarding form itself; a customer who owes it can reach nothing else
 //
 // Coach sessions need no lookup. A customer session is re-checked against the
 // customers row on every request, so archiving or a password reset takes effect
@@ -20,6 +22,10 @@ const DENY = {
   passwordRequired: {
     status: 403,
     body: { error: 'password_change_required', message: 'Set your own password to continue.' },
+  },
+  onboardingRequired: {
+    status: 403,
+    body: { error: 'onboarding_required', message: 'Fill in your initial questionnaire to continue.' },
   },
   notFound: { status: 404, body: { error: 'customer_not_found' } },
 };
@@ -59,6 +65,8 @@ export async function authorize(req, route, slug = null) {
   const access = route.access || 'coach';
   if (access === 'signed-in') return { ok: true, actor };
   if (actor.customer.must_change_password) return deny('passwordRequired');
+  if (access === 'onboarding') return { ok: true, actor };
+  if (await isOnboardingPending(actor.slug)) return deny('onboardingRequired');
   if (access === 'any') return { ok: true, actor };
   if (access === 'customer-own') {
     // 404, not 403: don't reveal that other customers exist.

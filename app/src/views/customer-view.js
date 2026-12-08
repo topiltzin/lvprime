@@ -1,4 +1,5 @@
 import { createCustomerAccess, getCustomer, resetCustomerPassword, setCustomerArchived } from '../api-client.js';
+import { renderOnboardingCard } from '../components/onboarding-card.js';
 import { TabContainer } from '../components/tab-container.js';
 import { renderClientHero } from '../components/client-hero.js';
 import { renderAttachmentsCard } from '../components/attachments-card.js';
@@ -285,7 +286,10 @@ export async function renderCustomer(container, slug, { role = 'coach' } = {}) {
     }
   };
   container.appendChild(renderClientHero(data, { onToggleArchived: isCustomer ? null : onToggleArchived, isCustomer }));
-  if (!isCustomer) container.appendChild(renderAccessPanel(slug, data.access, () => renderCustomer(container, slug, { role })));
+  if (!isCustomer) {
+    container.appendChild(renderAccessPanel(slug, data.access, () => renderCustomer(container, slug, { role })));
+    container.appendChild(renderOnboardingCard(slug));
+  }
 
   // Nutrition, Feedback, Log Session and Notes are always enabled, so there is
   // always at least one tab to show.

@@ -417,7 +417,7 @@ function accountsError(where, error) {
 }
 
 // Test-only: replaces the account lookups below with an in-memory store
-// ({ getByAuthUserId, getAccess, link, setMustChange }); pass null to restore.
+// ({ getByAuthUserId, getAccess, link, setMustChange, create }); pass null to restore.
 let accountsOverride = null;
 export function setAccountsForTests(impl) {
   accountsOverride = impl || null;
@@ -504,6 +504,7 @@ export async function createCustomer(slug, name) {
   assertValidSlug(slug);
   const trimmed = typeof name === 'string' ? name.trim() : '';
   if (!trimmed || trimmed.length > 255) throw new ValidationError('name', 'must be 1-255 characters');
+  if (accountsOverride?.create) return accountsOverride.create(slug, trimmed);
   const supabase = getSupabaseClient();
   const { data, error } = await supabase.from('customers').insert({ slug, name: trimmed }).select().single();
   if (error) {

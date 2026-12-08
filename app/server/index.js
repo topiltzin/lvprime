@@ -37,12 +37,17 @@ import {
   handleGetRegistration,
   handleListRegistrations,
   handleMarkPaid,
-  handleOpenQuestionnaire,
   handleRegister,
   handleResend,
-  handleRevokeLink,
-  handleSubmitQuestionnaire,
+  handleAddClient,
 } from './handlers/registrations.js';
+import {
+  handleDeleteOnboarding,
+  handleGetOnboarding,
+  handleGetOwnOnboarding,
+  handlePutOnboardingNotes,
+  handleSubmitOnboarding,
+} from './handlers/onboarding.js';
 import { CustomerNotFoundError, ValidationError } from './lib/customer-data.js';
 
 // Route tables and dispatch only; each handler lives under handlers/ (shared HTTP helpers in http.js).
@@ -62,8 +67,6 @@ const PUBLIC_ROUTES = [
   { method: 'POST', pattern: /^\/api\/password\/reset\/?$/, handler: (req, res) => handleResetPassword(req, res) },
   { method: 'GET', pattern: /^\/api\/session\/?$/, handler: (req, res) => handleSession(req, res) },
   { method: 'POST', pattern: /^\/api\/registrations\/?$/, handler: (req, res) => handleRegister(req, res) },
-  { method: 'POST', pattern: /^\/api\/questionnaire\/open\/?$/, handler: (req, res) => handleOpenQuestionnaire(req, res) },
-  { method: 'POST', pattern: /^\/api\/questionnaire\/?$/, handler: (req, res) => handleSubmitQuestionnaire(req, res) },
 ];
 
 const ROUTES = [
@@ -73,7 +76,25 @@ const ROUTES = [
   { method: 'DELETE', pattern: /^\/api\/registrations\/(\d{1,15})\/?$/, handler: (req, res, m) => handleDeleteRegistration(req, res, Number(m[1])) },
   { method: 'POST', pattern: /^\/api\/registrations\/(\d{1,15})\/paid\/?$/, handler: (req, res, m) => handleMarkPaid(req, res, Number(m[1])) },
   { method: 'POST', pattern: /^\/api\/registrations\/(\d{1,15})\/resend\/?$/, handler: (req, res, m) => handleResend(req, res, Number(m[1])) },
-  { method: 'POST', pattern: /^\/api\/registrations\/(\d{1,15})\/revoke\/?$/, handler: (req, res, m) => handleRevokeLink(req, res, Number(m[1])) },
+  { method: 'POST', pattern: /^\/api\/registrations\/(\d{1,15})\/client\/?$/, handler: (req, res, m) => handleAddClient(req, res, Number(m[1])) },
+  // Onboarding form (specs/020): the client sends it, only the coach reads it.
+  { access: 'onboarding', method: 'GET', pattern: /^\/api\/onboarding\/?$/, handler: (req, res) => handleGetOwnOnboarding(req, res) },
+  { access: 'onboarding', method: 'POST', pattern: /^\/api\/onboarding\/?$/, handler: (req, res) => handleSubmitOnboarding(req, res) },
+  {
+    method: 'GET',
+    pattern: /^\/api\/customers\/([^/]+)\/onboarding\/?$/,
+    handler: (req, res, m) => handleGetOnboarding(req, res, decodeURIComponent(m[1])),
+  },
+  {
+    method: 'PUT',
+    pattern: /^\/api\/customers\/([^/]+)\/onboarding\/notes\/?$/,
+    handler: (req, res, m) => handlePutOnboardingNotes(req, res, decodeURIComponent(m[1])),
+  },
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/customers\/([^/]+)\/onboarding\/?$/,
+    handler: (req, res, m) => handleDeleteOnboarding(req, res, decodeURIComponent(m[1])),
+  },
   {
     access: 'customer-own',
     method: 'GET',

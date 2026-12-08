@@ -79,3 +79,14 @@ test('registrations are coach only, and the coach can resend and delete', async 
   assert.equal((await w.call('DELETE', '/api/registrations/1', null, coach)).status, 200);
   assert.equal((await w.call('GET', '/api/registrations/1', null, coach)).status, 404);
 });
+
+test('marking paid sends nothing: access comes when the client is added', async (t) => {
+  const w = await setup(t);
+  await w.call('POST', '/api/registrations', VALID);
+  const coach = await w.signIn('coach@example.com');
+  w.emails.length = 0;
+  const res = await w.call('POST', '/api/registrations/1/paid', null, coach);
+  assert.equal(res.body.registration.status, 'paid');
+  assert.equal(res.body.registration.emailFailed, false);
+  assert.equal(w.emails.length, 0);
+});
