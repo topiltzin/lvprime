@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Entrenamiento a domicilio · Home training · LvPrime</title>
+    <title data-es="Entrenamiento a domicilio · LvPrime" data-en="Home training · LvPrime">Entrenamiento a domicilio · LvPrime</title>
     <meta name="description" content="Entrenamiento personalizado a domicilio: sesiones de 60 minutos por 50 €. Personal training at home: 60-minute sessions for €50." />
     <link rel="canonical" href="https://lv-prime.eu/entrenamiento-domicilio" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -11,24 +11,34 @@
     <link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/legal.css" />
     <link rel="stylesheet" href="/landing.css" />
+    <style>
+      .lang-switch { float: right; display: inline-flex; padding: 3px; border: 1px solid #9A9A94; border-radius: 999px; }
+      .lang-option { min-width: 40px; min-height: 32px; border: 0; border-radius: 999px; background: transparent; color: #9A9A94; font: inherit; font-size: .75rem; font-weight: 800; cursor: pointer; }
+      .lang-option[aria-pressed='true'] { background: var(--lime); color: #0C0C0C; }
+      /* One language at a time: no divider between the two sections. */
+      .landing section + section { margin: 0; padding: 0; border: 0; }
+    </style>
   </head>
   <body class="landing">
     <header>
       <div>
-        <a class="brand" href="/" aria-label="LvPrime"><span class="brand-stack"><svg class="mark" width="36" height="43" viewBox="0 0 330 397" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0 L78 68 V296 L19 355 H49 L77 327 H155 L206 397 H0 Z"/><path fill="currentColor" d="M102 128 L216 282 L330 127 V235 L219 389 L102 229 Z"/></svg><b>prime</b></span><small>Entrenamiento personal · 40+</small></a>
+        <a class="brand" href="/" aria-label="LvPrime"><span class="brand-stack"><svg class="mark" width="36" height="43" viewBox="0 0 330 397" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0 L78 68 V296 L19 355 H49 L77 327 H155 L206 397 H0 Z"/><path fill="currentColor" d="M102 128 L216 282 L330 127 V235 L219 389 L102 229 Z"/></svg><b>prime</b></span><small data-es="Entrenamiento personal · 40+" data-en="Personal training · 40+">Entrenamiento personal · 40+</small></a>
+        <span class="lang-switch" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-option" lang="es" aria-label="Español" aria-pressed="true">ES</button>
+          <button type="button" class="lang-option" lang="en" aria-label="English" aria-pressed="false">EN</button>
+        </span>
         <nav aria-label="LvPrime">
-          <a href="/entrenamiento-personal">Entrenamiento / Training</a>
-          <a href="/support">Soporte / Support</a>
-          <a href="/privacy">Privacidad / Privacy</a>
-          <a href="/terms">Términos / Terms</a>
+          <a href="/entrenamiento-personal" data-es="Entrenamiento" data-en="Training">Entrenamiento</a>
+          <a href="/support" data-es="Soporte" data-en="Support">Soporte</a>
+          <a href="/privacy" data-es="Privacidad" data-en="Privacy">Privacidad</a>
+          <a href="/terms" data-es="Términos" data-en="Terms">Términos</a>
         </nav>
       </div>
     </header>
     <main>
-      <section lang="es" id="es">
+      <section lang="es">
         <div class="hero">
           <h1>Entrenamiento Personalizado a Domicilio</h1>
-          <p class="meta"><a href="#en" lang="en">English</a></p>
           <p><strong>60 minutos | 50 € por sesión</strong></p>
           <p>Entrenamiento individual y personalizado en la comodidad de tu hogar, con orientación y supervisión profesional.</p>
         </div>
@@ -52,10 +62,9 @@
         <p>Disponibilidad de sesiones individuales o entrenamientos recurrentes con planificación y seguimiento.</p>
         <p class="cta"><a class="btn btn-primary" href="mailto:support@lv-prime.eu?subject=Entrenamiento%20a%20domicilio">Reservar sesión</a><a class="btn" href="/">Volver al inicio</a></p>
       </section>
-      <section lang="en" id="en">
+      <section lang="en" hidden>
         <div class="hero">
           <h1>Personal Training at Home</h1>
-          <p class="meta"><a href="#es" lang="es">Español</a></p>
           <p><strong>60 minutes | €50 per session</strong></p>
           <p>One-to-one, personalised training in the comfort of your home, with professional guidance and supervision.</p>
         </div>
@@ -80,5 +89,6 @@
         <p class="cta"><a class="btn btn-primary" href="mailto:support@lv-prime.eu?subject=Home%20training">Book a session</a><a class="btn" href="/">Back to home</a></p>
       </section>
     </main>
+    <script src="/page-lang.js"></script>
   </body>
 </html>
