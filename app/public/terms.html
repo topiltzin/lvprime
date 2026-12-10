@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Términos / Terms of Service · LvPrime</title>
+    <title data-es="Términos del servicio · LvPrime" data-en="Terms of Service · LvPrime">Términos del servicio · LvPrime</title>
     <meta name="description" content="Condiciones de uso de LvPrime. LvPrime terms of use." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#0C0C0C" />
@@ -12,18 +12,22 @@
   <body>
     <header>
       <div>
-        <a class="brand" href="/" aria-label="LvPrime"><span class="brand-stack"><svg class="mark" width="36" height="43" viewBox="0 0 330 397" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0 L78 68 V296 L19 355 H49 L77 327 H155 L206 397 H0 Z"/><path fill="currentColor" d="M102 128 L216 282 L330 127 V235 L219 389 L102 229 Z"/></svg><b>prime</b></span><small>Entrenamiento personal · 40+</small></a>
+        <a class="brand" href="/" aria-label="LvPrime"><span class="brand-stack"><svg class="mark" width="36" height="43" viewBox="0 0 330 397" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0 L78 68 V296 L19 355 H49 L77 327 H155 L206 397 H0 Z"/><path fill="currentColor" d="M102 128 L216 282 L330 127 V235 L219 389 L102 229 Z"/></svg><b>prime</b></span><small data-es="Entrenamiento personal · 40+" data-en="Personal training · 40+">Entrenamiento personal · 40+</small></a>
+        <span class="lang-switch" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-option" lang="es" aria-label="Español" aria-pressed="true">ES</button>
+          <button type="button" class="lang-option" lang="en" aria-label="English" aria-pressed="false">EN</button>
+        </span>
         <nav aria-label="LvPrime">
-          <a href="/privacy">Privacidad / Privacy</a>
-          <a href="/terms" aria-current="page">Términos / Terms</a>
-          <a href="/support">Soporte / Support</a>
+          <a href="/privacy" data-es="Privacidad" data-en="Privacy">Privacidad</a>
+          <a href="/terms" aria-current="page" data-es="Términos" data-en="Terms">Términos</a>
+          <a href="/support" data-es="Soporte" data-en="Support">Soporte</a>
         </nav>
       </div>
     </header>
     <main>
-      <section lang="es" id="es">
+      <section lang="es">
         <h1>Términos del servicio</h1>
-        <p class="meta">Última actualización: 2026-10-04 · <a href="#en">English</a></p>
+        <p class="meta">Última actualización: 2026-10-04</p>
         <h2>Servicio</h2>
         <p>LvPrime ofrece programas de entrenamiento personalizados, seguimiento de progreso y un asistente con IA. El acceso es por invitación de tu entrenador.</p>
         <h2>Tu cuenta</h2>
@@ -41,9 +45,9 @@
         <h2>Cambios y contacto</h2>
         <p>Podemos actualizar estos términos; la fecha de esta página indica la última versión. Dudas: <a href="mailto:support@lv-prime.eu">support@lv-prime.eu</a>.</p>
       </section>
-      <section lang="en" id="en">
+      <section lang="en" hidden>
         <h1>Terms of Service</h1>
-        <p class="meta">Last updated: 2026-10-04 · <a href="#es">Español</a></p>
+        <p class="meta">Last updated: 2026-10-04</p>
         <h2>Service</h2>
         <p>LvPrime provides personalized training programs, progress tracking and an AI assistant. Access is by invitation from your coach.</p>
         <h2>Your account</h2>
@@ -62,6 +66,7 @@
         <p>We may update these terms; the date on this page shows the latest version. Questions: <a href="mailto:support@lv-prime.eu">support@lv-prime.eu</a>.</p>
       </section>
     </main>
-    <footer>© LvPrime · Personal training · 40+</footer>
+    <footer data-es="© LvPrime · Entrenamiento personal · 40+" data-en="© LvPrime · Personal training · 40+">© LvPrime · Entrenamiento personal · 40+</footer>
+    <script src="/page-lang.js"></script>
   </body>
 </html>

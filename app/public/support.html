@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Soporte / Support · LvPrime</title>
+    <title data-es="Soporte · LvPrime" data-en="Support · LvPrime">Soporte · LvPrime</title>
     <meta name="description" content="Ayuda con LvPrime. Get help with LvPrime." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#0C0C0C" />
@@ -12,18 +12,21 @@
   <body>
     <header>
       <div>
-        <a class="brand" href="/" aria-label="LvPrime"><span class="brand-stack"><svg class="mark" width="36" height="43" viewBox="0 0 330 397" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0 L78 68 V296 L19 355 H49 L77 327 H155 L206 397 H0 Z"/><path fill="currentColor" d="M102 128 L216 282 L330 127 V235 L219 389 L102 229 Z"/></svg><b>prime</b></span><small>Entrenamiento personal · 40+</small></a>
+        <a class="brand" href="/" aria-label="LvPrime"><span class="brand-stack"><svg class="mark" width="36" height="43" viewBox="0 0 330 397" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0 L78 68 V296 L19 355 H49 L77 327 H155 L206 397 H0 Z"/><path fill="currentColor" d="M102 128 L216 282 L330 127 V235 L219 389 L102 229 Z"/></svg><b>prime</b></span><small data-es="Entrenamiento personal · 40+" data-en="Personal training · 40+">Entrenamiento personal · 40+</small></a>
+        <span class="lang-switch" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-option" lang="es" aria-label="Español" aria-pressed="true">ES</button>
+          <button type="button" class="lang-option" lang="en" aria-label="English" aria-pressed="false">EN</button>
+        </span>
         <nav aria-label="LvPrime">
-          <a href="/privacy">Privacidad / Privacy</a>
-          <a href="/terms">Términos / Terms</a>
-          <a href="/support" aria-current="page">Soporte / Support</a>
+          <a href="/privacy" data-es="Privacidad" data-en="Privacy">Privacidad</a>
+          <a href="/terms" data-es="Términos" data-en="Terms">Términos</a>
+          <a href="/support" aria-current="page" data-es="Soporte" data-en="Support">Soporte</a>
         </nav>
       </div>
     </header>
     <main>
-      <section lang="es" id="es">
+      <section lang="es">
         <h1>Soporte</h1>
-        <p class="meta"><a href="#en">English</a></p>
         <p>¿Necesitas ayuda con tu cuenta, tu programa o la aplicación? Escríbenos a <a href="mailto:support@lv-prime.eu">support@lv-prime.eu</a>. Respondemos en uno a dos días hábiles.</p>
         <h2>Problemas frecuentes</h2>
         <ul>
@@ -34,9 +37,8 @@
         <p>Para incluir en tu mensaje: el correo de tu cuenta y una descripción breve del problema (con captura de pantalla si puedes).</p>
         <p>Si tienes una emergencia médica, llama a los servicios de emergencia locales.</p>
       </section>
-      <section lang="en" id="en">
+      <section lang="en" hidden>
         <h1>Support</h1>
-        <p class="meta"><a href="#es">Español</a></p>
         <p>Need help with your account, your program or the app? Email us at <a href="mailto:support@lv-prime.eu">support@lv-prime.eu</a>. We reply within one to two business days.</p>
         <h2>Common issues</h2>
         <ul>
@@ -48,6 +50,7 @@
         <p>For a medical emergency, call your local emergency services.</p>
       </section>
     </main>
-    <footer>© LvPrime · Personal training · 40+</footer>
+    <footer data-es="© LvPrime · Entrenamiento personal · 40+" data-en="© LvPrime · Personal training · 40+">© LvPrime · Entrenamiento personal · 40+</footer>
+    <script src="/page-lang.js"></script>
   </body>
 </html>

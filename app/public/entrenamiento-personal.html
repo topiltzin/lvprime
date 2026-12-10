@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Entrenador personal en Tallinn y coaching en línea · Personal trainer Tallinn · LvPrime</title>
+    <title data-es="Entrenador personal en Tallinn y coaching en línea · LvPrime" data-en="Personal trainer in Tallinn and online coaching · LvPrime">Entrenador personal en Tallinn y coaching en línea · Personal trainer Tallinn · LvPrime</title>
     <meta name="description" content="Entrenamiento personal en Tallinn, Estonia, y coaching en línea para mayores de 40. Rutinas a tu medida y seguimiento semanal. Personal training in Tallinn and online coaching for people over 40." />
     <link rel="canonical" href="https://lv-prime.eu/entrenamiento-personal" />
     <meta property="og:type" content="website" />
@@ -147,21 +147,24 @@
   <body class="landing">
     <header>
       <div>
-        <a class="brand" href="/" aria-label="LvPrime"><span class="brand-stack"><svg class="mark" width="36" height="43" viewBox="0 0 330 397" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0 L78 68 V296 L19 355 H49 L77 327 H155 L206 397 H0 Z"/><path fill="currentColor" d="M102 128 L216 282 L330 127 V235 L219 389 L102 229 Z"/></svg><b>prime</b></span><small>Entrenamiento personal · 40+</small></a>
+        <a class="brand" href="/" aria-label="LvPrime"><span class="brand-stack"><svg class="mark" width="36" height="43" viewBox="0 0 330 397" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0 L78 68 V296 L19 355 H49 L77 327 H155 L206 397 H0 Z"/><path fill="currentColor" d="M102 128 L216 282 L330 127 V235 L219 389 L102 229 Z"/></svg><b>prime</b></span><small data-es="Entrenamiento personal · 40+" data-en="Personal training · 40+">Entrenamiento personal · 40+</small></a>
+        <span class="lang-switch" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-option" lang="es" aria-label="Español" aria-pressed="true">ES</button>
+          <button type="button" class="lang-option" lang="en" aria-label="English" aria-pressed="false">EN</button>
+        </span>
         <nav aria-label="LvPrime">
-          <a href="/entrenamiento-personal" aria-current="page">Entrenamiento / Training</a>
-          <a href="/support">Soporte / Support</a>
-          <a href="/privacy">Privacidad / Privacy</a>
-          <a href="/terms">Términos / Terms</a>
+          <a href="/entrenamiento-personal" aria-current="page" data-es="Entrenamiento" data-en="Training">Entrenamiento</a>
+          <a href="/support" data-es="Soporte" data-en="Support">Soporte</a>
+          <a href="/privacy" data-es="Privacidad" data-en="Privacy">Privacidad</a>
+          <a href="/terms" data-es="Términos" data-en="Terms">Términos</a>
         </nav>
       </div>
     </header>
     <main>
-      <section lang="es" id="es">
+      <section lang="es">
         <div class="hero">
           <!-- PHOTO: add <figure class="hero-photo"><img src="/photos/hero.jpg" alt="..." width="1200" height="1500" fetchpriority="high"></figure> as the last child to enable the split hero -->
           <h1>Entrenador personal en Tallinn y coaching en línea para mayores de 40</h1>
-          <p class="meta"><a href="#en">English</a></p>
             <p>LvPrime es entrenamiento personal en Tallinn, Estonia, y coaching en línea para personas de 40 años en adelante. Rutinas de fuerza, movilidad y acondicionamiento hechas a tu medida, con un entrenador que revisa tu progreso cada semana.</p>
           <p class="cta"><a class="btn btn-primary" href="/support">Reservar sesión</a><a class="btn" href="/#/login">Iniciar sesión</a></p>
         </div>
@@ -192,10 +195,9 @@
         <p>¿Quieres entrenar en Tallinn o en línea con LvPrime? Visita nuestra página de <a href="/support">soporte</a> para ponerte en contacto, o <a href="/">inicia sesión</a> si ya eres cliente.</p>
         <p class="cta"><a class="btn btn-primary" href="/support">Reservar sesión</a><a class="btn" href="/#/login">Iniciar sesión</a></p>
       </section>
-      <section lang="en" id="en">
+      <section lang="en" hidden>
         <div class="hero">
           <h1>Personal trainer in Tallinn and online coaching for people over 40</h1>
-          <p class="meta"><a href="#es">Español</a></p>
           <p>LvPrime offers personal training in Tallinn, Estonia, and online coaching for people aged 40 and up. Strength, mobility and conditioning routines made for you, with a coach who reviews your progress every week.</p>
           <p class="cta"><a class="btn btn-primary" href="/support">Book a session</a><a class="btn" href="/#/login">Log in</a></p>
         </div>
@@ -241,5 +243,6 @@
         items.forEach(function (el, i) { el.style.setProperty('--d', (i % 4) * 60 + 'ms'); io.observe(el); });
       })();
     </script>
+    <script src="/page-lang.js"></script>
   </body>
 </html>

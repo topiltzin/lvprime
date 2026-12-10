@@ -67,3 +67,9 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 .quote { margin: 1rem 0; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px var(--shadow); background: var(--surface); }
 .quote p { margin: 0; }
 .quote footer { margin: .5rem 0 0; padding: 0; text-align: left; font-size: .9rem; }
+
+/* ES / EN switch (page-lang.js), as in the app header. One language shows at a time. */
+.lang-switch { float: right; display: inline-flex; padding: 3px; border: 1px solid #9A9A94; border-radius: 999px; }
+.lang-option { min-width: 40px; min-height: 32px; border: 0; border-radius: 999px; background: transparent; color: #9A9A94; font: inherit; font-size: .75rem; font-weight: 800; cursor: pointer; }
+.lang-option[aria-pressed='true'] { background: var(--lime); color: #0C0C0C; }
+main > section + section[lang] { margin: 0; padding: 0; border: 0; }
