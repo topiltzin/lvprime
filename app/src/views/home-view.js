@@ -49,6 +49,22 @@ function planCard(plan, onChoose) {
   return card;
 }
 
+// Sold per session, so it is not one of the monthly PLANS and has no registration option.
+function homeVisitCard() {
+  const card = element('article', 'plan-card visit-card');
+  card.append(
+    element('h3', 'plan-name', t('home.visit.title')),
+    element('p', '', t('home.visit.intro')),
+    element('p', '', t('home.visit.detail')),
+  );
+  const list = element('ul', 'plan-features');
+  for (const key of ['personal', 'technique', 'tracking']) list.appendChild(element('li', '', t(`home.visit.${key}`)));
+  const more = element('a', 'home-button', t('home.visit.more'));
+  more.href = `/entrenamiento-domicilio#${getLang()}`;
+  card.append(list, element('p', 'visit-price', t('home.visit.price')), more);
+  return card;
+}
+
 function aboutSection() {
   const about = section('about', 'about.title');
   for (const n of [1, 2, 3, 4, 5]) about.appendChild(element('p', '', t(`about.p${n}`)));
@@ -181,7 +197,7 @@ export function renderHome(container) {
       }),
     );
   }
-  plans.appendChild(grid);
+  plans.append(grid, homeVisitCard());
 
   const about = aboutSection();
 

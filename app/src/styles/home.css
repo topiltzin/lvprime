@@ -124,6 +124,27 @@
   color: var(--accent);
 }
 
+.visit-card {
+  margin-top: 1rem;
+}
+
+.visit-card p {
+  max-width: 40rem;
+  margin: 0;
+}
+
+.visit-card .visit-price {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.visit-card .home-button {
+  align-self: flex-start;
+  text-align: center;
+  text-decoration: none;
+}
+
 .home-button {
   display: inline-flex;
   align-items: center;
