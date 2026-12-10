@@ -175,6 +175,11 @@
   font-weight: 600;
 }
 
+.about-credentials span {
+  display: block;
+  font-weight: 400;
+}
+
 #about > p {
   max-width: 40rem;
 }

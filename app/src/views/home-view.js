@@ -51,9 +51,14 @@ function planCard(plan, onChoose) {
 
 function aboutSection() {
   const about = section('about', 'about.title');
-  about.append(element('p', '', t('about.intro')), element('p', '', t('about.focus')));
+  for (const n of [1, 2, 3, 4, 5]) about.appendChild(element('p', '', t(`about.p${n}`)));
+  about.appendChild(element('h3', '', t('about.education')));
   const list = element('ul', 'about-credentials');
-  for (const key of ['coach', 'calisthenics', 'degree']) list.appendChild(element('li', '', t(`about.cert.${key}`)));
+  for (const key of ['trainer', 'calisthenics', 'women', 'degree']) {
+    const item = element('li', '', t(`about.cert.${key}`));
+    if (key !== 'degree') item.appendChild(element('span', '', t(`about.cert.${key}.by`)));
+    list.appendChild(item);
+  }
   about.appendChild(list);
   return about;
 }
