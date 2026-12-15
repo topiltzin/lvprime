@@ -118,6 +118,7 @@ export async function handleRegister(req, res) {
   // A repeat registration only changes the plan and language, so nobody can swap another
   // person's phone or name; the reply is the same either way (research R7).
   let existing = await store.findPendingByEmail(data.email);
+  const isRepeat = !!existing; // false for a double tap: the first request sends the notice
   let row;
   if (!existing) {
     const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
@@ -137,7 +138,9 @@ export async function handleRegister(req, res) {
     // The old email no longer matches the plan: flag it until the new one goes out.
     if (changed) patch.payment_email_at = null;
     row = await store.updateRegistration(existing.id, patch, { expectedStatus: 'pending' });
-    if (!row || recent) return sendJson(res, 200, { ok: true, emailSent: false });
+    if (!row) return sendJson(res, 200, { ok: true, emailSent: false });
+    if (isRepeat) await trySend(process.env.COACH_EMAIL, newRegistrationNotice(row, registrationsUrl(), { repeat: true }));
+    if (recent) return sendJson(res, 200, { ok: true, emailSent: false });
     return sendJson(res, 200, { ok: true, emailSent: await sendPaymentDetails(row) });
   }
 

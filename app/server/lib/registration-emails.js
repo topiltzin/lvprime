@@ -54,9 +54,10 @@ export function invitationEmail(row, password, loginUrl) {
   ]);
 }
 
-export function newRegistrationNotice(row, registrationsUrl) {
-  return message(`Nuevo registro: ${row.name}`, [
-    `${row.name} se ha registrado en el plan ${getPlan(row.plan_id).name.es} (${row.price_eur} €).`,
+export function newRegistrationNotice(row, registrationsUrl, { repeat = false } = {}) {
+  const plan = `${getPlan(row.plan_id).name.es} (${row.price_eur} €)`;
+  return message(repeat ? `Registro repetido: ${row.name}` : `Nuevo registro: ${row.name}`, [
+    repeat ? `${row.name} ya tenía un registro pendiente y ha vuelto a registrarse en el plan ${plan}.` : `${row.name} se ha registrado en el plan ${plan}.`,
     `Correo: ${row.email}`,
     `Concepto esperado: ${concept(row.id)}`,
     '',

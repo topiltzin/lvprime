@@ -36,6 +36,10 @@ test('registering again only changes the plan and never duplicates or swaps the 
   assert.equal(w.rows.size, 1);
   assert.deepEqual([w.rows.get(1).plan_id, w.rows.get(1).price_eur, w.rows.get(1).phone, w.rows.get(1).name], ['essential', 38, '+37255555555', 'Ana López']);
   assert.match(w.emails.at(-1).text, /38 €/);
+  // The coach hears about the repeat, but not about the one inside the cooldown.
+  const notices = w.emails.filter((e) => e.to === 'coach@example.com');
+  assert.equal(notices.length, 2);
+  assert.match(notices[1].subject, /^Registro repetido: Ana López/);
 });
 
 test('the honeypot saves nothing and the hourly cap answers 429', async (t) => {
