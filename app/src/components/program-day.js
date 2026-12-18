@@ -89,6 +89,24 @@ function renderExerciseRow(exercise, index) {
   return row;
 }
 
+// A block title ("TRISERIE A", "Do all 3 back to back") above the rows that belong to it.
+function renderGroupTitle(group, count) {
+  const title = document.createElement('li');
+  title.className = 'exercise-group-title';
+  const name = document.createElement('span');
+  name.className = 'exercise-group-name';
+  name.textContent = group.label ? `${t(`group.${group.kind}`)} ${group.label}` : t(`group.${group.kind}`);
+  const hint = document.createElement('span');
+  hint.className = 'exercise-group-hint';
+  hint.textContent = t('group.hint', { n: count });
+  title.append(name, hint);
+  return title;
+}
+
+function sameGroup(a, b) {
+  return !!a && !!b && a.kind === b.kind && a.label === b.label;
+}
+
 function slugifyDay(day) {
   return day
     .toLowerCase()
@@ -351,7 +369,17 @@ export function renderProgramDay(day, index = 0, options = {}) {
   if (hasExercises) {
     const list = document.createElement('ol');
     list.className = 'exercise-list';
-    day.exercises.forEach((exercise, i) => list.appendChild(renderExerciseRow(exercise, i)));
+    day.exercises.forEach((exercise, i) => {
+      const previous = day.exercises[i - 1];
+      if (exercise.group && !sameGroup(exercise.group, previous?.group)) {
+        let count = 0;
+        while (sameGroup(exercise.group, day.exercises[i + count]?.group)) count++;
+        list.appendChild(renderGroupTitle(exercise.group, count));
+      }
+      const row = renderExerciseRow(exercise, i);
+      if (exercise.group) row.classList.add('in-group');
+      list.appendChild(row);
+    });
     card.appendChild(list);
     let notepad = null;
     if (options.editable && options.onSaveNotes) {

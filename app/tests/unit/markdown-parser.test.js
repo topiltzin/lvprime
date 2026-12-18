@@ -326,3 +326,27 @@ test('setEntryCompleted reports no change when already yes, and null with no mat
   assert.deepEqual(result, { content: es, changed: false });
   assert.equal(setEntryCompleted(es, ES_TEMPLATE, { date: '2026-09-27', label: 'Martes' }), null);
 });
+
+test('parseProgramDetail reads the block an exercise belongs to from its parenthetical', () => {
+  const md = [
+    '### Lunes - Pierna',
+    '',
+    '1. **Prensa** (Biserie A) - 3 x 12 - 100 kg - Descanso 0 s',
+    '2. **Extensión** (biserie A) - 3 x 15 - 30 kg - Descanso 90 s',
+    '3. **Hack** (Triserie B) - 3 x 10 - 10 kg - Descanso 0 s',
+    '4. **Puente** (Circuito) - 3 x 15 - 40 kg - Descanso 0 s',
+    '5. **Curl** (Super set) - 3 x 12 - 5 kg - Descanso 60 s',
+    '6. **Plank** (nota cualquiera) - 3 x 45 s - Peso corporal - Descanso 60 s',
+    '7. **Remo** - 3 x 12 - 30 kg - Descanso 60 s',
+  ].join('\n');
+  const rows = parseProgramDetail(md, (x) => x, new Map()).weeklySchedule[0].exercises;
+  assert.deepEqual(rows[0].group, { kind: 'biserie', label: 'A' });
+  assert.deepEqual(rows[1].group, { kind: 'biserie', label: 'A' });
+  assert.deepEqual(rows[2].group, { kind: 'triserie', label: 'B' });
+  assert.deepEqual(rows[3].group, { kind: 'circuit', label: '' });
+  assert.deepEqual(rows[4].group, { kind: 'superset', label: '' });
+  assert.equal(rows[5].group, undefined);
+  assert.equal(rows[6].group, undefined);
+  assert.equal(rows[0].name, 'Prensa');
+  assert.equal(rows[0].setsReps, '3 x 12 - 100 kg');
+});

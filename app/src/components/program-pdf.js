@@ -49,8 +49,17 @@ function renderDay(doc, day, y, maxWidth) {
 
   doc.setFontSize(11);
   if (day.exercises && day.exercises.length) {
+    let previousGroup = null;
     for (const exercise of day.exercises) {
       y = addPageIfNeeded(doc, y);
+      const group = exercise.group || null;
+      if (group && !(previousGroup && previousGroup.kind === group.kind && previousGroup.label === group.label)) {
+        doc.setFont('helvetica', 'bold');
+        const title = t(`group.${group.kind}`).toUpperCase();
+        doc.text(group.label ? `${title} ${group.label}` : title, MARGIN_X, y);
+        y += 16;
+      }
+      previousGroup = group;
       doc.setFont('helvetica', 'bold');
       doc.text(exercise.name, MARGIN_X, y);
       y += 14;

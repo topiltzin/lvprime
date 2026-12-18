@@ -129,6 +129,26 @@ const JOINED_DAY_NAME = new RegExp(`^\\s*(y|and|\\/)\\s*(${DAY_NAMES})`, 'i');
 // match this shape are simply skipped — the day's existing `html` still carries them (research.md §1).
 const EXERCISE_LINE = /^\d+\.\s*\*\*(.+?)\*\*\s*(.*)$/;
 const LEADING_PARENTHETICAL = /^\([^)]*\)\s*/;
+// "(Biserie A)", "(Triserie B)", "(Circuito A)", "(Super set)": the block an exercise belongs to.
+// Consecutive rows with the same kind and letter are drawn under one block title.
+const GROUP_TAG = /^\(\s*(bi-?serie|tri-?serie|circuito|circuit|super-?serie|super-?set|super set|giant set|serie gigante)\s*([A-Za-z0-9]*)\s*\)/i;
+const GROUP_KINDS = {
+  biserie: 'biserie',
+  triserie: 'triserie',
+  circuito: 'circuit',
+  circuit: 'circuit',
+  superserie: 'superset',
+  superset: 'superset',
+  giantset: 'giantset',
+  seriegigante: 'giantset',
+};
+
+function parseGroupTag(text) {
+  const m = text.match(GROUP_TAG);
+  if (!m) return null;
+  const kind = GROUP_KINDS[m[1].toLowerCase().replace(/[-\s]/g, '')];
+  return kind ? { kind, label: m[2].toUpperCase() } : null;
+}
 const LEADING_DASH = /^-\s*/;
 const SEGMENT_SPLIT = /\s+-\s+/;
 const REST_LABEL = /^(?:Descanso|Rest)\.?\s*:?\s*/i;
@@ -140,7 +160,7 @@ const FORM_TIP_LINE = /^\s*-\s*(?:Forma|Form tip|Form)\s*:\s*(.+)$/i;
  *   (specs/007-exercise-library-migration/contracts/exercise-video-linking.md). Matching is
  *   case-insensitive but otherwise exact; a miss (or no map at all) yields videoUrl: null,
  *   never a thrown error.
- * @returns {Array<{name: string, setsReps: string, rest: string|null, formTip: string|null, videoUrl: string|null}>}
+ * @returns {Array<{name: string, setsReps: string, rest: string|null, formTip: string|null, videoUrl: string|null, group?: {kind: string, label: string}}>}
  */
 function extractExercises(bodyLines, videoLinkMap) {
   const exercises = [];
@@ -149,6 +169,7 @@ function extractExercises(bodyLines, videoLinkMap) {
     if (!match) continue;
 
     const name = match[1].trim();
+    const group = parseGroupTag(match[2].trim());
     let remainder = match[2].trim().replace(LEADING_PARENTHETICAL, '').replace(LEADING_DASH, '');
     const segments = remainder.split(SEGMENT_SPLIT).map((s) => s.trim()).filter(Boolean);
     if (segments.length < 2) continue;
@@ -169,7 +190,9 @@ function extractExercises(bodyLines, videoLinkMap) {
 
     const videoUrl = videoLinkMap?.get(name.toLowerCase()) ?? null;
 
-    exercises.push({ name, setsReps, rest, formTip, videoUrl });
+    const row = { name, setsReps, rest, formTip, videoUrl };
+    if (group) row.group = group;
+    exercises.push(row);
   }
   return exercises;
 }
