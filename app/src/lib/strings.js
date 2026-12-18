@@ -352,7 +352,7 @@ export const STRINGS_EN = {
   'video.error': 'The video could not be loaded here.',
   'video.openOnYoutube': 'Open on YouTube',
   'day.rest': 'Rest {rest}',
-  'group.biserie': 'Superset',
+  'group.biserie': 'Bi-set',
   'group.triserie': 'Tri-set',
   'group.circuit': 'Circuit',
   'group.superset': 'Superset',
