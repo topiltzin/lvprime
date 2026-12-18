@@ -299,6 +299,8 @@ export const STRINGS_EN = {
   'hero.lastCheckIn': 'Last check-in {when}',
   'hero.weekOf': 'Week {current} of {total}',
   'hero.level': 'Level',
+  'hero.goalMore': 'Show more',
+  'hero.goalLess': 'Show less',
   'hero.session': 'Session',
   'hero.plan': 'Plan',
 
@@ -839,6 +841,8 @@ export const STRINGS_ES = {
   'hero.lastCheckIn': 'Último registro: {when}',
   'hero.weekOf': 'Semana {current} de {total}',
   'hero.level': 'Nivel',
+  'hero.goalMore': 'Ver más',
+  'hero.goalLess': 'Ver menos',
   'hero.session': 'Sesión',
   'hero.plan': 'Plan',
 

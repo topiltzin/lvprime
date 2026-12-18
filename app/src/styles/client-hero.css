@@ -84,6 +84,28 @@
   color: #C9CDC9;
 }
 
+.client-hero-goal-toggle {
+  margin: 0.25rem 0 0;
+  padding: 0.5rem 0;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--brand-volt);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.client-hero-goal-toggle:hover {
+  text-decoration: underline;
+}
+
+.client-hero-goal-toggle:focus-visible {
+  outline: 2px solid var(--brand-volt);
+  outline-offset: 2px;
+}
+
 .hero-progress {
   display: flex;
   flex-wrap: wrap;

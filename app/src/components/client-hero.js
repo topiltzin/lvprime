@@ -85,6 +85,34 @@ function renderArchiveControl(customerData, onToggleArchived) {
   return button;
 }
 
+// On phones the goal is clamped to two lines (responsive.css). This "Ver más" button shows
+// only while the text is actually cut off, and expands it so the whole goal can be read.
+function renderGoalToggle(goal) {
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'client-hero-goal-toggle';
+  toggle.hidden = true;
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.textContent = t('hero.goalMore');
+
+  const refresh = () => {
+    const expanded = goal.classList.contains('is-expanded');
+    toggle.hidden = !expanded && goal.scrollHeight <= goal.clientHeight + 1;
+  };
+  toggle.addEventListener('click', () => {
+    const expanded = goal.classList.toggle('is-expanded');
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.textContent = t(expanded ? 'hero.goalLess' : 'hero.goalMore');
+    refresh();
+  });
+
+  // The hero is built before it is attached to the page, so measure once it has a size
+  // and again when the width changes (rotating the phone).
+  if (typeof ResizeObserver === 'function') new ResizeObserver(refresh).observe(goal);
+  else requestAnimationFrame(refresh);
+  return toggle;
+}
+
 export function renderClientHero(customerData, { onToggleArchived, isCustomer = false } = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'client-hero';
@@ -144,6 +172,7 @@ export function renderClientHero(customerData, { onToggleArchived, isCustomer = 
       goal.className = 'client-hero-goal';
       goal.textContent = program.goal;
       card.appendChild(goal);
+      card.appendChild(renderGoalToggle(goal));
     }
 
     const facts = [
