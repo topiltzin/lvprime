@@ -301,6 +301,8 @@ export const STRINGS_EN = {
   'hero.level': 'Level',
   'hero.goalMore': 'Show more',
   'hero.goalLess': 'Show less',
+  'notes.effort': 'Effort',
+  'notes.rir': 'RIR',
   'hero.session': 'Session',
   'hero.plan': 'Plan',
 
@@ -843,6 +845,8 @@ export const STRINGS_ES = {
   'hero.level': 'Nivel',
   'hero.goalMore': 'Ver más',
   'hero.goalLess': 'Ver menos',
+  'notes.effort': 'Esfuerzo',
+  'notes.rir': 'RIR',
   'hero.session': 'Sesión',
   'hero.plan': 'Plan',
 

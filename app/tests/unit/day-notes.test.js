@@ -21,7 +21,9 @@ const template = { headingLevel: 2, fields: ['How customer felt', 'Completed', '
 const key = { date: '2026-10-03', label: 'Monday - Legs' };
 
 test('notepadPrefill lists each exercise as a line to finish, split by dividers', () => {
-  assert.equal(notepadPrefill(day), `Goblet squat — 3x12: \n${NOTE_DIVIDER}\nPlank: \n${NOTE_DIVIDER}`);
+  const line = 'Esfuerzo: ____ RIR: ____';
+  assert.equal(notepadPrefill(day), `Goblet squat — 3x12: \n${line}\n${NOTE_DIVIDER}\nPlank: \n${line}\n${NOTE_DIVIDER}`);
+  assert.match(notepadPrefill(day, { effort: 'Effort', rir: 'RIR' }), /\nEffort: ____ RIR: ____\n/);
   assert.equal(notepadPrefill({ day: 'Sunday' }), '');
 });
 

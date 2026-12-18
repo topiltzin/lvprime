@@ -156,7 +156,7 @@ function renderNotepad(day, initialEntry, onSaveNotes, id) {
     text.rows = Math.min(16, Math.max(5, text.value.split('\n').length + 1));
   };
   const show = () => {
-    text.value = notepadStartText(day, { notes: saved });
+    text.value = notepadStartText(day, { notes: saved }, { effort: t('notes.effort'), rir: t('notes.rir') });
     save.disabled = true;
     fit();
   };
